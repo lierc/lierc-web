@@ -1,7 +1,9 @@
+import { avatar_initial, avatar_src } from "./avatar.js";
 import { Editor } from "./editor.js";
 import { Embed } from "./embed.js";
 import { Emoji } from "./emoji.js";
 import { Format } from "./format.js";
+import { color_seed, string_to_color } from "./nick-color.js";
 import { referenced_msgid, summary } from "./reply.js";
 import { fill_original } from "./render.js";
 import { safe, Template } from "./template.js";
@@ -82,6 +84,17 @@ export class Panel {
     this.elem.input.setAttribute('autocapitalize', 'none');
     this.elem.filler.classList.add('filler');
 
+    // an avatar that won't load shows the nick's letter instead (error
+    // events don't bubble, so this listens in the capture phase)
+    this.elem.nicks.addEventListener('error', (e) => {
+      const img = e.target;
+      if (img.tagName != 'IMG')
+        return;
+      const circle = img.closest('.nick-avatar');
+      if (circle)
+        circle.textContent = circle.getAttribute('data-initial');
+    }, true);
+
     switch (this.type) {
     case "channel":
       this.elem.topic.textContent = 'No topic set';
@@ -119,28 +132,47 @@ export class Panel {
   }
 
   // nicks is {nick: sigils}, e.g. {alice: "@", bob: ""}
-  update_nicks(nicks) {
-    const sorted = Object.keys(nicks).map((nick) => ({
-      nick: nick,
-      sigil: nicks[nick],
-      key: `${nick_rank(nicks[nick])}${nick.toLowerCase()}`,
-    })).sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  // conn gives each nick's avatar (its metadata) and username (for its
+  // colour, as in the chat)
+  update_nicks(nicks, conn) {
+    const sorted = Object.keys(nicks).map((nick) => {
+      const url = conn?.meta(nick, "avatar");
+      return {
+        nick: nick,
+        sigil: nicks[nick],
+        key: `${nick_rank(nicks[nick])}${nick.toLowerCase()}`,
+        avatar: url ? avatar_src(url) : "",
+        color: string_to_color(color_seed({ Name: nick, User: conn?.user_of(nick) })),
+        initial: avatar_initial(nick),
+      };
+    }).sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
     const list = this.elem.nicks;
     const existing = new Map();
     for (let li = list.firstElementChild; li; li = li.nextElementSibling) {
-      existing.set(li.firstElementChild.getAttribute('data-nick'), li);
+      existing.set(li.querySelector('a').getAttribute('data-nick'), li);
     }
 
     // put each nick's <li> (reused, or new) right after the previous
     // one, so only nicks that are out of place get moved
     let next = list.firstElementChild;
-    for (const { nick, sigil, key } of sorted) {
+    for (const row of sorted) {
+      const { nick, sigil, key } = row;
       let li = existing.get(nick);
       existing.delete(nick);
 
       if (li) {
-        const a = li.firstElementChild;
+        // a new avatar or colour: swap the circle, keeping the row (the
+        // loop below may be about to insert before it)
+        if (li.getAttribute('data-avatar') != row.avatar || li.getAttribute('data-color') != row.color) {
+          const tmp = document.createElement('template');
+          tmp.innerHTML = Template('nick', { ...row, order: key });
+          const fresh = tmp.content.firstElementChild;
+          li.replaceChild(fresh.querySelector('.nick-avatar'), li.querySelector('.nick-avatar'));
+          li.setAttribute('data-avatar', row.avatar);
+          li.setAttribute('data-color', row.color);
+        }
+        const a = li.querySelector('a');
         if (a.getAttribute('data-nick-order') != key) {
           a.textContent = sigil + nick;
           a.setAttribute('data-nick-order', key);
@@ -148,7 +180,7 @@ export class Panel {
       }
       else {
         const tmp = document.createElement('template');
-        tmp.innerHTML = Template('nick', { nick: nick, order: key, sigil: sigil });
+        tmp.innerHTML = Template('nick', { ...row, order: key });
         li = tmp.content.firstElementChild;
       }
 

@@ -472,7 +472,19 @@ export class App {
     connection.on("channel:nicks", (conn, channel, nicks) => {
       const panel = this.get_panel(channel, conn);
       if (panel.focused)
-        panel.update_nicks(nicks);
+        panel.update_nicks(nicks, this.connections[conn]);
+    });
+
+    // an avatar (or other metadata) changed: redraw the focused channel's
+    // nick list if it's on this connection
+    connection.on("metadata", (conn) => {
+      const panel = this.focused;
+      if (panel?.type == "channel" && panel.connection == conn) {
+        const c = this.connections[conn];
+        const channel = c.channel(panel.name);
+        if (channel)
+          panel.update_nicks(c.nicks(channel), c);
+      }
     });
 
     connection.on("channel:mode", (conn, channel, mode) => {
@@ -1325,7 +1337,7 @@ export class App {
     if (panel.type == "channel") {
       const conn = this.connections[panel.connection];
       panel.update_nicks(
-        conn.nicks(conn.channel(panel.name))
+        conn.nicks(conn.channel(panel.name)), conn
       );
     }
 

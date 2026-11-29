@@ -273,7 +273,7 @@ const templates = {
   nav_item: (v) => html`<li data-panel-id="${v.id}"><a class="panel-name">${v.name}</a>${
     v.editable ? html`<a class="fa-solid fa-pencil edit edit-panel" title="Edit"></a>` : ""}</li>`,
 
-  nick: (v) => html`<li><a class="nick-list-nick" data-nick="${v.nick}" data-nick-order="${v.order}">${v.sigil}${v.nick}</a></li>`,
+  nick: (v) => html`<li data-avatar="${v.avatar}" data-color="${v.color}"><span class="nick-avatar" style="background-color: ${v.color}" data-initial="${v.initial}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span><a class="nick-list-nick" data-nick="${v.nick}" data-nick-order="${v.order}">${v.sigil}${v.nick}</a></li>`,
 };
 
 export const Template = (name, vars = {}) => escape(templates[name](vars));

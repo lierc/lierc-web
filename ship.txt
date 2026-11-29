@@ -42,6 +42,7 @@ static/js/join.js
 static/js/lierc/api.js
 static/js/lierc/app.js
 static/js/lierc/auth.js
+static/js/lierc/avatar.js
 static/js/lierc/channel.js
 static/js/lierc/commands.js
 static/js/lierc/completion.js
