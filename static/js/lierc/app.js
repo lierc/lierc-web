@@ -1514,6 +1514,16 @@ export class App {
       status.textContent = link ? "Saving…" : "Removing…";
       try {
         const how = await this.set_avatar(id, link);
+        if (how == "sent") {
+          // shown once the server confirms it (its 761, or 766 for a
+          // removal); a refusal comes back as FAIL
+          status.textContent = "Waiting for the server…";
+          const error = await this.avatar_confirmed(id, link);
+          if (error) {
+            status.textContent = error;
+            return;
+          }
+        }
         preview.replaceChildren();
         if (link) {
           const img = document.createElement('IMG');
@@ -1552,6 +1562,35 @@ export class App {
       await apply(link);
     });
     remove.addEventListener('click', () => apply(null));
+  }
+
+  // Waits for the server to confirm our avatar on connection id is now
+  // link (null: removed): "" when it does, else why not (its FAIL's text,
+  // or no answer within ms).
+  avatar_confirmed(id, link, ms = 10000) {
+    const conn = this.connections[id];
+    if (!conn)
+      return Promise.resolve("");
+    return new Promise((resolve) => {
+      const finish = (error) => {
+        clearTimeout(timer);
+        conn.removeEventListener("metadata", on_meta);
+        conn.removeEventListener("metadata:fail", on_fail);
+        resolve(error);
+      };
+      const on_meta = (e) => {
+        const [, target, key] = e.detail;
+        if (key == "avatar" && target == conn.nick && (conn.meta(conn.nick, "avatar") ?? null) == link)
+          finish("");
+      };
+      const on_fail = (e) => {
+        const params = e.detail[1].Params;
+        finish(params[params.length - 1] || "The server refused the avatar");
+      };
+      const timer = setTimeout(() => finish("The server didn't answer; see the status panel"), ms);
+      conn.addEventListener("metadata", on_meta);
+      conn.addEventListener("metadata:fail", on_fail);
+    });
   }
 
   // Sets (link) or removes (null) our avatar on connection id: as a

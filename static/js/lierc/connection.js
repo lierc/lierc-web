@@ -514,6 +514,14 @@ export class Connection extends EventTarget {
         this.#set_meta(message.Params[0], message.Params[1], message.Params[3] ?? null);
       break;
 
+    // a refused METADATA (rate limited, too long): the avatar dialog
+    // waits for it, and it still goes to the status panel
+    case "FAIL":
+      if (message.Params[0] == "METADATA")
+        this.#fire("metadata:fail", this.id, message);
+      this.#fire("status", this.id, message);
+      break;
+
     case "PING":
     case "PONG":
       break;
