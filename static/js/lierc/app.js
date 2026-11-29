@@ -1163,10 +1163,8 @@ export class App {
       panel.resolve_replies(list);
       panel.reply_backlog_check();
 
-      reactions.forEach((reaction) => {
-        panel.handle_reaction(reaction);
-      });
-
+      // with any still waiting from newer pages, oldest first
+      panel.reactions.push(...reactions);
       panel.react_backlog_check();
       panel.set_loading(false);
       if (focus) {

@@ -1017,8 +1017,13 @@ export class Panel {
     return true;
   }
 
+  // Applies the waiting reactions oldest first, by message id, so a
+  // react and its unreact land in the order they were sent: history comes
+  // newest first, page by page. One without an id (none should lack it)
+  // counts as newest; the sort is stable, so those keep their order.
   react_backlog_check() {
-    const pending = this.reactions;
+    const id = (message) => message.Id ?? Infinity;
+    const pending = this.reactions.sort((a, b) => id(a) - id(b));
     this.reactions = [];
     pending.forEach((message) => {
       this.handle_reaction(message);
