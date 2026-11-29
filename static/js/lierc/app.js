@@ -1,5 +1,6 @@
 import { API } from "./api.js";
 import { is_auth_failure } from "./auth.js";
+import { avatar_src } from "./avatar.js";
 import { Commands } from "./commands.js";
 import { Connection } from "./connection.js";
 import { prefill, summary } from "./reply.js";
@@ -14,6 +15,7 @@ import { Render } from "./render.js";
 import { apply_theme } from "./theme.js";
 import { UIEvents } from "./uievents.js";
 import { UpdateCheck } from "./update.js";
+import { upload_image } from "./upload.js";
 import { active_text, describe_agent, signed_in_text } from "./logins.js";
 
 // How often the app checks its session with GET /auth.
@@ -1385,6 +1387,12 @@ export class App {
       // only for a closed connection, such as one whose nick the server
       // refused
       vars.connected = this.connections[connection.Id]?.connected;
+      // the avatar is set over IRCv3 metadata: offered when the server
+      // acked it, or while disconnected (saved for the next connect)
+      const conn = this.connections[connection.Id];
+      vars.avatar_field = !conn?.connected || "draft/metadata-2" in (conn?.caps_enabled ?? {});
+      const avatar = conn?.meta(conn.nick, "avatar") ?? config.Metadata?.avatar;
+      vars.avatar_preview = avatar ? avatar_src(avatar) : "";
     }
     else {
       vars.Nick = this.user.user;
@@ -1425,6 +1433,8 @@ export class App {
 
     if (!connection)
       this.bind_network_presets(dialog.el);
+    else
+      this.bind_avatar_field(dialog.el, connection.Id);
 
     const del = dialog.el.querySelector('.delete-connection');
     if (del && connection) {
@@ -1488,6 +1498,77 @@ export class App {
           : "Couldn't save the connection");
       }
     });
+  }
+
+  // The edit dialog's Avatar field: choosing an image uploads it and sets
+  // it at once, and Remove removes it, apart from Save and Save & Reconnect.
+  bind_avatar_field(el, id) {
+    const input = el.querySelector('input[name="avatar"]');
+    if (!input)
+      return;
+    const preview = el.querySelector('.avatar-preview');
+    const remove = el.querySelector('.avatar-remove');
+    const status = el.querySelector('.avatar-status');
+
+    const apply = async (link) => {
+      status.textContent = link ? "Saving…" : "Removing…";
+      try {
+        const how = await this.set_avatar(id, link);
+        preview.replaceChildren();
+        if (link) {
+          const img = document.createElement('IMG');
+          img.src = avatar_src(link);
+          img.alt = "";
+          preview.appendChild(img);
+        }
+        remove.hidden = !link;
+        status.textContent = how == "saved"
+          ? "Saved; set when the network connects"
+          : "";
+      }
+      catch (e) {
+        status.textContent = e.message;
+      }
+    };
+
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      input.value = null;
+      if (!file)
+        return;
+      if (!file.type.startsWith("image/")) {
+        status.textContent = "Choose an image file";
+        return;
+      }
+      status.textContent = "Uploading…";
+      let link;
+      try {
+        link = await upload_image(file);
+      }
+      catch (e) {
+        status.textContent = e.message;
+        return;
+      }
+      await apply(link);
+    });
+    remove.addEventListener('click', () => apply(null));
+  }
+
+  // Sets (link) or removes (null) our avatar on connection id: as a
+  // METADATA line, which liercd saves once the server confirms it; when
+  // liercd isn't connected (409), saved through the API, which recreates
+  // the connection with it. "sent" or "saved"; throws on any other error.
+  async set_avatar(id, link) {
+    const line = link ? `METADATA * SET avatar :${link}` : "METADATA * SET avatar";
+    const res = await this.api.send_line(id, line);
+    if (res.ok)
+      return "sent";
+    if (res.status != 409)
+      throw new Error(res.error || `Couldn't set the avatar (${res.status})`);
+    await this.api.request("PUT", `/connection/${id}/config`, {
+      body: JSON.stringify({ Metadata: link ? { avatar: link } : {} })
+    });
+    return "saved";
   }
 
   // The Add a connection dialog's Network menu: picking a network fills in

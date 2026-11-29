@@ -5,6 +5,23 @@ export class API {
     this.baseurl = baseurl;
   }
 
+  // Sends one IRC line on connection id. Resolves (never rejects on an
+  // HTTP error) with {ok, status, error}: a 409 is liercd's "not connected
+  // yet".
+  async send_line(id, line) {
+    const res = await fetch(`${this.baseurl}/connection/${id}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/irc' },
+      body: line
+    });
+    let data = {};
+    try {
+      data = await res.json();
+    } catch (e) {}
+    return { ok: res.ok && data.status != "error", status: res.status, error: data.error };
+  }
+
   // resolves with the response data, rejects with an "API Error: ..." message
   async request(method, path, options = {}) {
     const settings = {

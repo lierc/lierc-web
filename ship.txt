@@ -71,6 +71,7 @@ static/js/lierc/template.js
 static/js/lierc/theme.js
 static/js/lierc/uievents.js
 static/js/lierc/update.js
+static/js/lierc/upload.js
 
 # vendored scripts
 static/js/vendor/base64.js

@@ -2,6 +2,7 @@ import { Emoji } from "./emoji.js";
 import { Unformat } from "./format.js";
 import { byte_length, split_bytes } from "./split.js";
 import { reply_lines } from "./reply.js";
+import { upload_image } from "./upload.js";
 
 export const UIEvents = function(app) {
   const max_userhost_len = 63 + 10 + 1;
@@ -504,38 +505,23 @@ export const UIEvents = function(app) {
 
     submit.setAttribute('disabled','disabled');
 
-    let response;
+    let link;
     try {
-      response = await fetch("https://relaychat.party/img/", {
-        method: "PUT",
-        headers: { 'content-type': files[0].type },
-        body: files[0]
-      });
+      link = await upload_image(files[0]);
     }
     catch (error) {
-      // network failure
       submit.removeAttribute('disabled');
-      app.focus_input(true);
+      // a network failure says nothing, as before
+      if (error.network)
+        app.focus_input(true);
+      else
+        alert(error.message);
       return;
-    }
-
-    let res;
-    try {
-      res = await response.json();
-    } catch (error) {
-      res = { error: error };
     }
 
     submit.removeAttribute('disabled');
-
-    if (response.status != 200) {
-      const err = res['data'] ? res['data']['error'] : res['error'];
-      alert(err);
-      return;
-    }
-
     app.focus_input(true);
-    document.execCommand("insertText", false, res.data.link);
+    document.execCommand("insertText", false, link);
     document.getElementById('upload').classList.remove('open');
     image.value = null;
   });
