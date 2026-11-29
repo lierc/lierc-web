@@ -192,50 +192,54 @@ body.catppuccin-mocha {
     "Droid Sans Mono", "Monaco", monospace;
 }
 
-/* Nick colours. render.js hashes each user to one of these 40 slots, so a
-   theme can recolour them (overriding any or all) without moving anyone
-   to a different slot. */
+/* Nick colours. nick-color.js hashes each user to one of these 40 slots,
+   so a theme can recolour them (overriding any or all) without moving
+   anyone to a different slot. The slots go round the colour wheel, 9°
+   apart in OKLCH, at one lightness, each as saturated as sRGB allows up
+   to a chroma of 0.17, so no hue family gets more slots than another and
+   all read alike. These are for light backgrounds: L 0.53 gives at least
+   4.5:1 contrast on white and on Solarized's base3 (#fdf6e3). */
 :root {
-  --nick-0: MediumVioletRed;
-  --nick-1: PaleVioletRed;
-  --nick-2: DeepPink;
-  --nick-3: HotPink;
-  --nick-4: Red;
-  --nick-5: #da1717;
-  --nick-6: FireBrick;
-  --nick-7: Crimson;
-  --nick-8: IndianRed;
-  --nick-9: Orange;
-  --nick-10: DarkOrange;
-  --nick-11: Coral;
-  --nick-12: Tomato;
-  --nick-13: OrangeRed;
-  --nick-14: Maroon;
-  --nick-15: #bb4545;
-  --nick-16: #c56232;
-  --nick-17: SaddleBrown;
-  --nick-18: Chocolate;
-  --nick-19: Peru;
-  --nick-20: DarkGoldenrod;
-  --nick-21: Goldenrod;
-  --nick-22: #6363b3;
-  --nick-23: MediumBlue;
-  --nick-24: #4040ff;
-  --nick-25: RoyalBlue;
-  --nick-26: SteelBlue;
-  --nick-27: CornflowerBlue;
-  --nick-28: DodgerBlue;
-  --nick-29: DeepSkyBlue;
-  --nick-30: LightSkyBlue;
-  --nick-31: SkyBlue;
-  --nick-32: MediumSlateBlue;
-  --nick-33: SlateBlue;
-  --nick-34: DarkSlateBlue;
-  --nick-35: Indigo;
-  --nick-36: #bd0bbd;
-  --nick-37: DarkMagenta;
-  --nick-38: DarkOrchid;
-  --nick-39: DarkViolet;
+  --nick-0: #b43368; /* oklch(0.53 0.17 0) */
+  --nick-1: #b7325b; /* oklch(0.53 0.17 6.9) */
+  --nick-2: #b9334d; /* oklch(0.53 0.17 13.8) */
+  --nick-3: #ba343f; /* oklch(0.53 0.17 20.7) */
+  --nick-4: #ba362f; /* oklch(0.53 0.17 27.6) */
+  --nick-5: #b9391a; /* oklch(0.53 0.17 34.4) */
+  --nick-6: #b54100; /* oklch(0.53 0.162 41.3) */
+  --nick-7: #a45201; /* oklch(0.53 0.132 54.2) */
+  --nick-8: #926001; /* oklch(0.53 0.112 73.9) */
+  --nick-9: #816a02; /* oklch(0.53 0.108 93.5) */
+  --nick-10: #6d7201; /* oklch(0.53 0.118 113.2) */
+  --nick-11: #617602; /* oklch(0.53 0.127 121.3) */
+  --nick-12: #547a00; /* oklch(0.53 0.139 128.2) */
+  --nick-13: #407e02; /* oklch(0.53 0.154 135) */
+  --nick-14: #1a8210; /* oklch(0.53 0.17 141.9) */
+  --nick-15: #018235; /* oklch(0.53 0.15 148.8) */
+  --nick-16: #02805a; /* oklch(0.53 0.112 164.3) */
+  --nick-17: #017d6f; /* oklch(0.53 0.095 181.5) */
+  --nick-18: #017b7f; /* oklch(0.53 0.09 198.7) */
+  --nick-19: #04798e; /* oklch(0.53 0.093 215.4) */
+  --nick-20: #007894; /* oklch(0.53 0.098 222.2) */
+  --nick-21: #02769b; /* oklch(0.53 0.104 229.1) */
+  --nick-22: #0074a4; /* oklch(0.53 0.114 236) */
+  --nick-23: #0072af; /* oklch(0.53 0.128 242.9) */
+  --nick-24: #016ebd; /* oklch(0.53 0.149 249.8) */
+  --nick-25: #1869cb; /* oklch(0.53 0.17 256.7) */
+  --nick-26: #3664cc; /* oklch(0.53 0.17 263.6) */
+  --nick-27: #4860cc; /* oklch(0.53 0.17 270.5) */
+  --nick-28: #575bcb; /* oklch(0.53 0.17 277.3) */
+  --nick-29: #6457c8; /* oklch(0.53 0.17 284.2) */
+  --nick-30: #6f53c4; /* oklch(0.53 0.17 291.1) */
+  --nick-31: #7a4fbf; /* oklch(0.53 0.17 298) */
+  --nick-32: #834bb9; /* oklch(0.53 0.17 304.9) */
+  --nick-33: #8c47b1; /* oklch(0.53 0.17 311.8) */
+  --nick-34: #9443a9; /* oklch(0.53 0.17 318.7) */
+  --nick-35: #9b40a0; /* oklch(0.53 0.17 325.6) */
+  --nick-36: #a13d96; /* oklch(0.53 0.17 332.4) */
+  --nick-37: #a73a8b; /* oklch(0.53 0.17 339.3) */
+  --nick-38: #ac3780; /* oklch(0.53 0.17 346.2) */
+  --nick-39: #b03574; /* oklch(0.53 0.17 353.1) */
 }
 
 /* Default theme */
@@ -661,43 +665,50 @@ body.slack-dark {
   --tint-hover: rgba(255, 255, 255, 0.03);   /* message row hover */
 }
 
-/* Dark backgrounds: the nick colours too dark to read on Solarized Dark's
-   base02 (#073642), lightened in OKLCH to 4.5:1 contrast with their hue
-   kept. Slack Dark's #1a1d21 is darker, so they clear 4.5:1 there too. */
+/* Dark backgrounds: the same hues at L 0.74, for at least 4.5:1 contrast
+   on Solarized Dark's base02 (#073642) and Slack Dark's #1a1d21. */
 body.solarized-dark,
 body.slack-dark {
-  --nick-0: #ff57b5; /* MediumVioletRed */
-  --nick-1: #e27699; /* PaleVioletRed */
-  --nick-2: #ff5ba2; /* DeepPink */
-  --nick-4: #ff6655; /* Red */
-  --nick-5: #ff6758; /* #da1717 */
-  --nick-6: #fa695f; /* FireBrick */
-  --nick-7: #ff646d; /* Crimson */
-  --nick-8: #e97574; /* IndianRed */
-  --nick-12: #ff674c; /* Tomato */
-  --nick-13: #ff6842; /* OrangeRed */
-  --nick-14: #ee7464; /* Maroon */
-  --nick-15: #ee736f; /* #bb4545 */
-  --nick-16: #e37d4e; /* #c56232 */
-  --nick-17: #d28658; /* SaddleBrown */
-  --nick-18: #e77c36; /* Chocolate */
-  --nick-19: #d08842; /* Peru */
-  --nick-20: #c29020; /* DarkGoldenrod */
-  --nick-22: #8e90e5; /* #6363b3 */
-  --nick-23: #6595ff; /* MediumBlue */
-  --nick-24: #7991ff; /* #4040ff */
-  --nick-25: #6b94ff; /* RoyalBlue */
-  --nick-26: #619ed1; /* SteelBlue */
-  --nick-27: #6698f0; /* CornflowerBlue */
-  --nick-28: #3e9bff; /* DodgerBlue */
-  --nick-32: #9489ff; /* MediumSlateBlue */
-  --nick-33: #9589ff; /* SlateBlue */
-  --nick-34: #958ee4; /* DarkSlateBlue */
-  --nick-35: #b37efa; /* Indigo */
-  --nick-36: #f154ef; /* #bd0bbd */
-  --nick-37: #e269df; /* DarkMagenta */
-  --nick-38: #cb70ff; /* DarkOrchid */
-  --nick-39: #c773ff; /* DarkViolet */
+  --nick-0: #fe77a6; /* oklch(0.74 0.17 0) */
+  --nick-1: #ff7999; /* oklch(0.74 0.165 6.9) */
+  --nick-2: #ff7b8c; /* oklch(0.74 0.16 13.8) */
+  --nick-3: #ff7d7f; /* oklch(0.74 0.158 20.7) */
+  --nick-4: #ff7f72; /* oklch(0.74 0.158 27.6) */
+  --nick-5: #ff8163; /* oklch(0.74 0.16 34.4) */
+  --nick-6: #ff8252; /* oklch(0.74 0.164 41.3) */
+  --nick-7: #fb882a; /* oklch(0.74 0.17 54.2) */
+  --nick-8: #e49905; /* oklch(0.74 0.156 73.9) */
+  --nick-9: #cba704; /* oklch(0.74 0.151 93.5) */
+  --nick-10: #acb502; /* oklch(0.74 0.165 113.2) */
+  --nick-11: #9bba1f; /* oklch(0.74 0.17 121.3) */
+  --nick-12: #8bbe37; /* oklch(0.74 0.17 128.2) */
+  --nick-13: #79c24a; /* oklch(0.74 0.17 135) */
+  --nick-14: #65c55b; /* oklch(0.74 0.17 141.9) */
+  --nick-15: #4cc76b; /* oklch(0.74 0.17 148.8) */
+  --nick-16: #00c990; /* oklch(0.74 0.157 164.3) */
+  --nick-17: #09c5b0; /* oklch(0.74 0.132 181.5) */
+  --nick-18: #08c2c8; /* oklch(0.74 0.125 198.7) */
+  --nick-19: #00bfdf; /* oklch(0.74 0.131 215.4) */
+  --nick-20: #08bde8; /* oklch(0.74 0.136 222.2) */
+  --nick-21: #00bbf4; /* oklch(0.74 0.146 229.1) */
+  --nick-22: #18b8ff; /* oklch(0.74 0.155 236) */
+  --nick-23: #48b4ff; /* oklch(0.74 0.146 242.9) */
+  --nick-24: #60b0ff; /* oklch(0.74 0.139 249.8) */
+  --nick-25: #71adff; /* oklch(0.74 0.135 256.7) */
+  --nick-26: #7fa9ff; /* oklch(0.74 0.133 263.6) */
+  --nick-27: #8ba5ff; /* oklch(0.74 0.133 270.5) */
+  --nick-28: #96a2ff; /* oklch(0.74 0.135 277.3) */
+  --nick-29: #a19dff; /* oklch(0.74 0.139 284.2) */
+  --nick-30: #ac99ff; /* oklch(0.74 0.145 291.1) */
+  --nick-31: #b793ff; /* oklch(0.74 0.155 298) */
+  --nick-32: #c48cff; /* oklch(0.74 0.168 304.9) */
+  --nick-33: #ce88f8; /* oklch(0.74 0.17 311.8) */
+  --nick-34: #d784ee; /* oklch(0.74 0.17 318.7) */
+  --nick-35: #e081e4; /* oklch(0.74 0.17 325.6) */
+  --nick-36: #e87ed9; /* oklch(0.74 0.17 332.4) */
+  --nick-37: #ee7ccd; /* oklch(0.74 0.17 339.3) */
+  --nick-38: #f47ac1; /* oklch(0.74 0.17 346.2) */
+  --nick-39: #fa78b4; /* oklch(0.74 0.17 353.1) */
 }
 
 /* Catppuccin, all four flavours */

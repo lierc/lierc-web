@@ -15,14 +15,15 @@ export function color_seed(prefix) {
 
 // A nick's colour is one of 40 slots, --nick-0 to --nick-39, which
 // themes.css defines and any theme can override. The hash picks the slot,
-// so a nick keeps its slot across themes.
+// so a nick keeps its slot across themes. The hash is 32-bit FNV-1a, so
+// every character moves the result, not mostly the last one.
 export function string_to_color(str){
-  const m = 40;
-  let c = 0;
+  let h = 0x811c9dc5;
 
   for (let i = 0; i < str.length; i++) {
-    c = ((c << 5) + str.charCodeAt(i)) % m
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
   }
 
-  return `var(--nick-${c})`;
+  return `var(--nick-${(h >>> 0) % 40})`;
 }
