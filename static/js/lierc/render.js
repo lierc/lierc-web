@@ -1,4 +1,5 @@
 import { Format } from "./format.js";
+import { color_seed, string_to_color } from "./nick-color.js";
 import { RelayMsg } from "./relaymsg.js";
 import { reply_to } from "./reply.js";
 
@@ -422,27 +423,4 @@ export const Render = function(message, opts) {
     return wrap;
   }
 
-  function color_seed(prefix) {
-    const nick = prefix.Name || '';
-    const user = (prefix.User || '').replace('~', '');
-
-    if (!user || nick.indexOf(RelayMsg.discriminator) != -1)
-      return nick;
-
-    return user;
-  }
-
-  // A nick's colour is one of 40 slots, --nick-0 to --nick-39, which
-  // themes.css defines and any theme can override. The hash picks the slot,
-  // so a nick keeps its slot across themes.
-  function string_to_color(str){
-    const m = 40;
-    let c = 0;
-
-    for (let i = 0; i < str.length; i++) {
-      c = ((c << 5) + str.charCodeAt(i)) % m
-    }
-
-    return `var(--nick-${c})`;
-  }
 };

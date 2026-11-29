@@ -20,6 +20,73 @@ export class Connection extends EventTarget {
     this.prefix = [ ["o","@"],["h", "%"],["v","+"]];
     this.chantypes = ["#","&"];
     this.caps_enabled = {};
+    // the username (ident) of each nick we share a channel with, for its
+    // colour (color_seed), from NAMES under userhost-in-names and the
+    // prefixes of its lines
+    this.users = {};
+    // IRCv3 metadata (avatars) by target, a nick or a lowercased channel
+    this.metadata = {};
+  }
+
+  user_of(nick) {
+    return this.users[nick];
+  }
+
+  meta(target, key) {
+    return this.metadata[this.#meta_target(target)]?.[key];
+  }
+
+  // A NAMES entry (its mode prefix taken off) under userhost-in-names is
+  // nick!user@host; without it, just the nick.
+  split_userhost(entry) {
+    const bang = entry.indexOf("!");
+    if (bang == -1)
+      return [entry, undefined, undefined];
+    const uh = entry.slice(bang + 1);
+    const at = uh.indexOf("@");
+    return at == -1
+      ? [entry.slice(0, bang), uh, undefined]
+      : [entry.slice(0, bang), uh.slice(0, at), uh.slice(at + 1)];
+  }
+
+  #meta_target(target) {
+    return this.is_channel(target) ? target.toLowerCase() : target;
+  }
+
+  // whether nick is in one of our channels, or we know its username
+  #knows(nick) {
+    return nick in this.users || this.channels.some((c) => c.nicks.includes(nick));
+  }
+
+  // records the username of a line's prefix, for a nick we know
+  #learn_user(prefix) {
+    if (prefix?.Name && prefix.User && this.#knows(prefix.Name))
+      this.users[prefix.Name] = prefix.User;
+  }
+
+  // forgets nick once it's in none of our channels (never ours)
+  #prune(nick) {
+    if (nick == this.nick || this.channels.some((c) => c.nicks.includes(nick)))
+      return;
+    delete this.users[nick];
+    delete this.metadata[nick];
+  }
+
+  #set_meta(target, key, value) {
+    if (target == "*")
+      target = this.nick;
+    const t = this.#meta_target(target);
+    if (value == null) {
+      if (this.metadata[t]) {
+        delete this.metadata[t][key];
+        if (!Object.keys(this.metadata[t]).length)
+          delete this.metadata[t];
+      }
+    }
+    else {
+      (this.metadata[t] ??= {})[key] = value;
+    }
+    this.#fire("metadata", this.id, target, key);
   }
 
   on(name, func) {
@@ -70,6 +137,7 @@ export class Connection extends EventTarget {
   }
 
   on_message(message) {
+    this.#learn_user(message.Prefix);
     switch (String(message.Command)) {
     case "CONNECT":
       this.#fire("connect", this.id, message);
@@ -147,6 +215,13 @@ export class Connection extends EventTarget {
       const old = message.Prefix.Name;
       const nick = message.Params[0];
 
+      for (const map of [this.users, this.metadata]) {
+        if (old in map) {
+          map[nick] = map[old];
+          delete map[old];
+        }
+      }
+
       if (old == this.nick) {
         this.nick = nick;
         this.#fire("status:raw", this.id, message);
@@ -174,11 +249,12 @@ export class Connection extends EventTarget {
 
       if (channel) {
         if (nick == this.nick) {
-          this.remove_channel(name);
+          this.#leave(channel);
           this.#fire("channel:close", this.id, name);
         }
         else {
           channel.remove_nick(nick);
+          this.#prune(nick);
           this.#fire("channel:msg", this.id, name, message);
           this.#fire("channel:nicks", this.id, name, this.nicks(channel))
         }
@@ -194,12 +270,13 @@ export class Connection extends EventTarget {
       if (channel) {
         if (nick == this.nick) {
           // keep the panel open so the reason stays visible
-          this.remove_channel(name);
+          this.#leave(channel);
           this.#fire("channel:msg", this.id, name, message);
           this.#fire("channel:nicks", this.id, name, {});
         }
         else {
           channel.remove_nick(nick);
+          this.#prune(nick);
           this.#fire("channel:msg", this.id, name, message);
           this.#fire("channel:nicks", this.id, name, this.nicks(channel))
         }
@@ -217,6 +294,8 @@ export class Connection extends EventTarget {
           this.#fire("channel:nicks", this.id, channel.name, this.nicks(channel))
         }
       });
+      delete this.users[nick];
+      delete this.metadata[nick];
       break;
     }
 
@@ -229,12 +308,15 @@ export class Connection extends EventTarget {
         // reopened) is kept: its 353s replace its nicks
         if (!this.channel(name))
           this.channels.push(new Channel(name));
+        if (message.Prefix.User)
+          this.users[nick] = message.Prefix.User;
         this.#fire("channel:new", this.id, name, message);
       }
       else {
         const channel = this.channel(name);
         if (channel) {
           channel.add_nick(nick);
+          this.#learn_user(message.Prefix);
           this.#fire("channel:msg", this.id, name, message);
           this.#fire("channel:nicks", this.id, name, this.nicks(channel))
         }
@@ -328,7 +410,10 @@ export class Connection extends EventTarget {
         for (const i in nicks) {
           if (nicks[i]) {
             const nick_mode = this.nick_mode(nicks[i]);
-            channel.add_nick(nick_mode[0], nick_mode[1]);
+            const [nick, user] = this.split_userhost(nick_mode[0]);
+            channel.add_nick(nick, nick_mode[1]);
+            if (user)
+              this.users[nick] = user;
           }
         }
       }
@@ -410,6 +495,25 @@ export class Connection extends EventTarget {
       break;
     }
 
+    // IRCv3 metadata: a key's value (761: on JOIN, the reply to our
+    // SET, or replayed), our key removed (766), or someone's change
+    // (METADATA, without a value when removed). FAIL still goes to the
+    // status panel.
+    case "761":
+      if (message.Params.length >= 5)
+        this.#set_meta(message.Params[1], message.Params[2], message.Params[4]);
+      break;
+
+    case "766":
+      if (message.Params.length >= 3)
+        this.#set_meta(message.Params[1], message.Params[2], null);
+      break;
+
+    case "METADATA":
+      if (message.Params.length >= 3)
+        this.#set_meta(message.Params[0], message.Params[1], message.Params[3] ?? null);
+      break;
+
     case "PING":
     case "PONG":
       break;
@@ -431,6 +535,15 @@ export class Connection extends EventTarget {
 
   // Closes the channels not in names, the channels the stream's snapshot
   // says we're in: ones left (or kicked from) while the stream was down.
+  // forgets channel, which we've left, its metadata, and the people we
+  // no longer share a channel with
+  #leave(channel) {
+    this.remove_channel(channel.name);
+    delete this.metadata[channel.name.toLowerCase()];
+    for (const nick of [...channel.nicks])
+      this.#prune(nick);
+  }
+
   keep_channels(names) {
     const keep = new Set(names.map((n) => n.toLowerCase()));
     for (const channel of [...this.channels]) {
@@ -447,6 +560,8 @@ export class Connection extends EventTarget {
   reset_server_state() {
     this.caps_enabled = {};
     this.isupport = {};
+    this.users = {};
+    this.metadata = {};
     this.#fire("caps", this.id);
   }
 
