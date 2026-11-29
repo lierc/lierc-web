@@ -934,7 +934,7 @@ ul.channel-controls li a:hover {
   }
 }
 
-/* the edit dialog's Avatar field */
+/* the Avatar field in the Add and Edit network dialogs */
 .avatar-row {
   display: flex;
   align-items: center;

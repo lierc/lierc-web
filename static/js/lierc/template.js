@@ -105,14 +105,15 @@ const templates = {
           <label for="alias">Network alias</label>
           <input name="Alias" type="text" value="${v.Alias}">
         </fieldset>
-        ${v.edit && v.avatar_field ? html`
+        ${v.avatar_field ? html`
         <fieldset class="input-group avatar-group">
           <label for="avatar">Avatar
-            <span>(applied when chosen)</span>
+            <span>${v.edit ? "(applied when chosen)" : "(set when the network connects)"}</span>
           </label>
           <div class="avatar-row">
             <span class="avatar-preview">${v.avatar_preview ? html`<img src="${v.avatar_preview}" alt="">` : ""}</span>
-            <input name="avatar" type="file" accept="image/*">
+            <input name="avatar" type="file" accept="image/*" hidden>
+            <button type="button" class="avatar-choose">Choose image…</button>
             <button type="button" class="avatar-remove"${v.avatar_preview ? "" : html` hidden`}>Remove</button>
           </div>
           <p class="note avatar-status"></p>

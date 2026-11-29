@@ -1411,6 +1411,10 @@ export class App {
       vars.action = "/connection";
       vars.method = "POST";
       vars.edit = false;
+      // there's no server to ask yet: the avatar goes in the new
+      // connection's config, and liercd sets it on connect (a server
+      // without metadata ignores it)
+      vars.avatar_field = true;
     }
 
     this.elem.flex_wrap.classList.remove('open');
@@ -1433,8 +1437,7 @@ export class App {
 
     if (!connection)
       this.bind_network_presets(dialog.el);
-    else
-      this.bind_avatar_field(dialog.el, connection.Id);
+    this.bind_avatar_field(dialog.el, connection?.Id);
 
     const del = dialog.el.querySelector('.delete-connection');
     if (del && connection) {
@@ -1473,6 +1476,10 @@ export class App {
         Channels: form.querySelector('input[name="Channels"]')?.value.split(/\s*,\s*/) ?? [],
         Highlight: form.querySelector('input[name="Highlight"]').value.split(/\s*,\s*/),
       };
+      // a new connection's avatar, uploaded when it was chosen
+      const avatar = form.querySelector('input[name="avatar"]')?.dataset.link;
+      if (!connection && avatar)
+        data.Metadata = { avatar };
 
       try {
         const body = save_only
@@ -1500,8 +1507,10 @@ export class App {
     });
   }
 
-  // The edit dialog's Avatar field: choosing an image uploads it and sets
-  // it at once, and Remove removes it, apart from Save and Save & Reconnect.
+  // The Avatar field. In the edit dialog (id), choosing an image uploads it
+  // and sets it at once, and Remove removes it, apart from Save and Save &
+  // Reconnect. In the Add dialog (no id) the uploaded link is kept on the
+  // input (data-link) for the submit to put in the new connection's config.
   bind_avatar_field(el, id) {
     const input = el.querySelector('input[name="avatar"]');
     if (!input)
@@ -1510,7 +1519,27 @@ export class App {
     const remove = el.querySelector('.avatar-remove');
     const status = el.querySelector('.avatar-status');
 
+    const show = (link) => {
+      preview.replaceChildren();
+      if (link) {
+        const img = document.createElement('IMG');
+        img.src = avatar_src(link);
+        img.alt = "";
+        preview.appendChild(img);
+      }
+      remove.hidden = !link;
+    };
+
     const apply = async (link) => {
+      if (!id) {
+        if (link)
+          input.dataset.link = link;
+        else
+          delete input.dataset.link;
+        show(link);
+        status.textContent = "";
+        return;
+      }
       status.textContent = link ? "Saving…" : "Removing…";
       try {
         const how = await this.set_avatar(id, link);
@@ -1524,14 +1553,7 @@ export class App {
             return;
           }
         }
-        preview.replaceChildren();
-        if (link) {
-          const img = document.createElement('IMG');
-          img.src = avatar_src(link);
-          img.alt = "";
-          preview.appendChild(img);
-        }
-        remove.hidden = !link;
+        show(link);
         status.textContent = how == "saved"
           ? "Saved; set when the network connects"
           : "";
@@ -1562,6 +1584,10 @@ export class App {
       await apply(link);
     });
     remove.addEventListener('click', () => apply(null));
+    // the native file input is hidden: its "No file selected." label is
+    // always true here (it's cleared after each upload) and Firefox won't
+    // shrink it, which pushed Remove out of the dialog
+    el.querySelector('.avatar-choose').addEventListener('click', () => input.click());
   }
 
   // Waits for the server to confirm our avatar on connection id is now
