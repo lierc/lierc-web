@@ -200,10 +200,56 @@ body.catppuccin-mocha {
    so a theme can recolour them (overriding any or all) without moving
    anyone to a different slot. The slots go round the colour wheel, 9°
    apart in OKLCH, at one lightness, each as saturated as sRGB allows up
-   to a chroma of 0.17, so no hue family gets more slots than another and
-   all read alike. These are for light backgrounds: L 0.53 gives at least
-   4.5:1 contrast on white and on Solarized's base3 (#fdf6e3). */
+   to a chroma of 0.25, so no hue family gets more slots than another and
+   all read alike. These are for white backgrounds (default, Slack):
+   L 0.56 keeps them vivid at 4.35:1 or more on white. Solarized has its
+   own, below. */
 :root {
+  --nick-0: #d2006f; /* oklch(0.56 0.227 0) */
+  --nick-1: #d5015e; /* oklch(0.56 0.224 6.9) */
+  --nick-2: #d7024c; /* oklch(0.56 0.223 13.8) */
+  --nick-3: #d90036; /* oklch(0.56 0.225 20.7) */
+  --nick-4: #db0214; /* oklch(0.56 0.228 27.6) */
+  --nick-5: #cf3201; /* oklch(0.56 0.199 34.4) */
+  --nick-6: #c24601; /* oklch(0.56 0.171 41.3) */
+  --nick-7: #b15900; /* oklch(0.56 0.14 54.2) */
+  --nick-8: #9d6803; /* oklch(0.56 0.118 73.9) */
+  --nick-9: #8b7203; /* oklch(0.56 0.114 93.5) */
+  --nick-10: #757b00; /* oklch(0.56 0.125 113.2) */
+  --nick-11: #698002; /* oklch(0.56 0.134 121.3) */
+  --nick-12: #5b8302; /* oklch(0.56 0.146 128.2) */
+  --nick-13: #468801; /* oklch(0.56 0.163 135) */
+  --nick-14: #108d00; /* oklch(0.56 0.188 141.9) */
+  --nick-15: #038c3a; /* oklch(0.56 0.158 148.8) */
+  --nick-16: #048a62; /* oklch(0.56 0.118 164.3) */
+  --nick-17: #038778; /* oklch(0.56 0.1 181.5) */
+  --nick-18: #018589; /* oklch(0.56 0.095 198.7) */
+  --nick-19: #018299; /* oklch(0.56 0.099 215.4) */
+  --nick-20: #0381a0; /* oklch(0.56 0.103 222.2) */
+  --nick-21: #0280a8; /* oklch(0.56 0.11 229.1) */
+  --nick-22: #027eb1; /* oklch(0.56 0.12 236) */
+  --nick-23: #017bbc; /* oklch(0.56 0.135 242.9) */
+  --nick-24: #0277cc; /* oklch(0.56 0.157 249.8) */
+  --nick-25: #016fe4; /* oklch(0.56 0.196 256.7) */
+  --nick-26: #2262ff; /* oklch(0.56 0.242 263.6) */
+  --nick-27: #455aff; /* oklch(0.56 0.242 270.5) */
+  --nick-28: #5b52ff; /* oklch(0.56 0.245 277.3) */
+  --nick-29: #6e49fd; /* oklch(0.56 0.25 284.2) */
+  --nick-30: #7d42f7; /* oklch(0.56 0.25 291.1) */
+  --nick-31: #8b3aef; /* oklch(0.56 0.25 298) */
+  --nick-32: #9833e6; /* oklch(0.56 0.25 304.9) */
+  --nick-33: #a32bdb; /* oklch(0.56 0.25 311.8) */
+  --nick-34: #ae22ce; /* oklch(0.56 0.25 318.7) */
+  --nick-35: #b817c1; /* oklch(0.56 0.25 325.6) */
+  --nick-36: #c006b2; /* oklch(0.56 0.25 332.4) */
+  --nick-37: #c600a1; /* oklch(0.56 0.244 339.3) */
+  --nick-38: #cb0090; /* oklch(0.56 0.237 346.2) */
+  --nick-39: #cf0180; /* oklch(0.56 0.231 353.1) */
+}
+
+/* Solarized: the quieter L 0.53 set, chroma up to 0.17, for at least 4.5:1
+   on its cream base3 (#fdf6e3). */
+body.solarized {
   --nick-0: #b43368; /* oklch(0.53 0.17 0) */
   --nick-1: #b7325b; /* oklch(0.53 0.17 6.9) */
   --nick-2: #b9334d; /* oklch(0.53 0.17 13.8) */
