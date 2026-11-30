@@ -2602,6 +2602,11 @@ dialog.modal {
   }
 }
 
+/* the required-update popover: a gap between its paragraphs */
+.modal-card.required-update .modal-body p + p {
+  margin-top: 8px;
+}
+
 /* footer buttons: quiet, the main action, a destructive one (left) */
 .modal-card .button {
   padding: 9px 16px;

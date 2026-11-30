@@ -19,11 +19,24 @@ import { apply_theme, themes } from "./theme.js";
 import { TEXT_SCALES, apply_text_scale, saved_text_scale } from "./text-size.js";
 import { UIEvents } from "./uievents.js";
 import { UpdateCheck } from "./update.js";
+import { load_drafts, save_drafts } from "./drafts.js";
 import { upload_image } from "./upload.js";
 import { active_text, describe_agent, signed_in_text } from "./logins.js";
 
 // How often the app checks its session with GET /auth.
 const PING_INTERVAL = 90 * 1000;
+// how long the required-update popover counts down before reloading
+const REQUIRED_UPDATE_MS = 2 * 60 * 1000;
+
+// this tab's sessionStorage, or null where reading it throws
+function session_storage() {
+  try {
+    return window.sessionStorage;
+  }
+  catch (e) {
+    return null;
+  }
+}
 
 function onlyUnique(value, index, self) {
   return self.indexOf(value) === index;
@@ -49,6 +62,10 @@ export class App {
     this.panels = {};
     this.focused = null;
     this.last_panel_id = null;
+    // unsent input saved by a reload for a required update, given back to
+    // each panel as it's built
+    const storage = session_storage();
+    this.drafts = storage ? load_drafts(storage) : new Map();
     // false for a page opened or reloaded in a background tab, until it's
     // first focused (uievents.js keeps it current from then on)
     this.window_focused = document.hasFocus();
@@ -101,15 +118,15 @@ export class App {
     setInterval(() => this.ping_server(), PING_INTERVAL);
     setInterval(() => this.render_typing(), 500);
 
-    // a newer UI release (a new major or minor in static/version.json) swaps
-    // the title's wave for a reload icon
+    // a newer UI release in static/version.json: a new minor swaps the
+    // title's wave for a reload icon; a new major must reload
     new UpdateCheck({
       doc: document,
       fetch: (...args) => fetch(...args),
       now: () => Date.now(),
       setInterval: (f, ms) => setInterval(f, ms),
       clearInterval: (id) => clearInterval(id),
-      onUpdate: () => this.show_update(),
+      onUpdate: (kind) => kind == "major" ? this.show_required_update() : this.show_update(),
     }).start();
 
     const wake_stream = () => this.stream?.wake();
@@ -791,6 +808,11 @@ export class App {
 
     if (this.last_seen[panel.id])
       panel.last_seen = this.last_seen[panel.id];
+    const draft = this.drafts.get(panel.id);
+    if (draft) {
+      panel.elem.input.innerHTML = draft;
+      this.drafts.delete(panel.id);
+    }
     panel.update_nav();
     panel.set_can_react(conn.can_react());
     panel.set_can_reply(conn.can_reply());
@@ -1856,6 +1878,44 @@ export class App {
     });
   }
 
+  // A new major release: a popover that can't be dismissed counts down
+  // from ms and then reloads, or reloads at once on Reload now. The
+  // countdown is by the clock, so a hidden tab whose timers are slowed
+  // still reloads once it's over, and it belongs to the app, not the
+  // popover: a dialog opened over it doesn't stop the reload.
+  show_required_update(ms = REQUIRED_UPDATE_MS) {
+    if (this.required_update_timer)
+      return;
+    const ends = Date.now() + ms;
+    const left = () => Math.max(0, ends - Date.now());
+    const mmss = (t) => {
+      const s = Math.ceil(t / 1000);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    const dialog = this.new_dialog("required_update", { time: mmss(left()) }, { dismissable: false });
+    dialog.el.querySelector(".reload-now").addEventListener("click", () => this.reload_for_update());
+    const time = dialog.el.querySelector(".required-update-time");
+    this.required_update_timer = setInterval(() => {
+      const t = left();
+      time.textContent = mmss(t);
+      if (t <= 0)
+        this.reload_for_update();
+    }, 1000);
+  }
+
+  // Reloads for a required update, once, keeping every panel's unsent
+  // input for the next load (drafts.js).
+  reload_for_update() {
+    if (this.reloading_for_update)
+      return;
+    this.reloading_for_update = true;
+    clearInterval(this.required_update_timer);
+    const storage = session_storage();
+    if (storage)
+      save_drafts(storage, Object.values(this.panels));
+    window.location.reload();
+  }
+
   // An update is ready: the title's wave becomes a green arrow (a sign
   // only), and the menu gains a first item that refreshes the page.
   show_update() {
@@ -2237,13 +2297,15 @@ export class App {
   // <dialog>), close()}, kept as this.dialog while it's open; closing it
   // runs its on_close, if a caller set one, and puts the focus back in
   // the chat input.
-  new_dialog(name, vars) {
+  // opts.dismissable false: Escape and the backdrop don't close it
+  new_dialog(name, vars, opts = {}) {
     this.elem.flex_wrap.classList.remove('open');
     const wrap = document.createElement('DIV');
     wrap.innerHTML = Template(name, vars);
     const dialog = open_modal(wrap.firstElementChild, {
       class: `modal-${name.replace(/_/g, "-")}`,
       label: name == "image_popup" ? "Image" : undefined,
+      dismissable: opts.dismissable,
       on_close: () => {
         dialog.on_close?.();
         if (this.dialog != dialog)

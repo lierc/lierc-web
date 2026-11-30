@@ -40,7 +40,7 @@ const modal = (v) => {
     <header class="modal-head">
       <h2>${v.title}</h2>
       ${v.subtitle ? html`<p class="modal-sub">${v.subtitle}</p>` : ""}
-      <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+      ${v.no_close ? "" : html`<button type="button" class="modal-x" data-close aria-label="Close">×</button>`}
     </header>
     <div class="modal-body">${v.body}</div>
     ${v.footer ? html`<footer class="modal-foot">${v.footer}</footer>` : ""}`;
@@ -280,6 +280,18 @@ const templates = {
       ` : ""}
     </div>
   `,
+
+  // a new major release: the page reloads when v.time (m:ss) runs out
+  required_update: (v) => modal({
+    class: "required-update",
+    title: "Update required",
+    no_close: true,
+    body: html`
+      <p>A new version of relaychat is out, and this page needs to reload to keep working.</p>
+      <p>It will reload in <strong class="required-update-time">${v.time}</strong>. Anything you've typed but not sent will still be there.</p>`,
+    footer: html`
+      <button type="button" class="button primary reload-now">Reload now</button>`,
+  }),
 
   join: (v) => modal({
     class: "join",
