@@ -168,50 +168,6 @@ div.flex-wrap {
 
 /* ===== Sidebar and nav ===== */
 
-.nav#meta-channels {
-  padding: 10px 0 0 0;
-}
-
-/* lined up with the section titles, its star after the text */
-.nav li[data-panel-id=highlights] {
-  padding: 6px 0 6px 9px;
-  margin: 0;
-  font-size: calc(15px * var(--text-scale));
-  line-height: calc(15px * var(--text-scale));
-  font-weight: normal;
-  cursor: pointer;
-
-  &.highlighted::after,
-  &.unread::after {
-    color: var(--sidebar-highlight);
-    content: "\f005";
-  }
-
-  &.highlighted,
-  &.unread {
-    font-weight: bold;
-  }
-
-  /* no status slot in front, unlike other nav items */
-  &::before {
-    display: none;
-  }
-
-  &::after {
-    content: "\f006";
-    font-family: var(--fa-family-classic);
-    color: var(--sidebar-muted);
-    font-size: calc(12px * var(--text-scale));
-    line-height: calc(12px * var(--text-scale));
-    font-weight: normal;
-    margin-left: 6px;
-  }
-
-  @media (max-width: 800px) {
-    padding: 10px 0 10px 9px;
-  }
-}
-
 #nav {
   position: relative;
   width: 200px;
@@ -248,7 +204,7 @@ div.flex-wrap {
     }
 
     & li.match {
-      display: block;
+      display: flex;
     }
   }
 }
@@ -260,6 +216,16 @@ div.flex-wrap {
   }
 }
 
+/* The sidebar's lists (Discord-like): headings and row icons share one
+   left edge (--nav-edge + --nav-pad); rows are pills inset --nav-edge
+   from the sidebar's sides; the highlight dot sits in that inset, left
+   of the pill, outside the icon column. */
+#nav {
+  --nav-edge: 8px;
+  --nav-pad: 8px;
+  padding: 8px 0 16px;
+}
+
 .nav {
   margin: 0;
   padding: 0;
@@ -267,20 +233,59 @@ div.flex-wrap {
   transition: height 0.5s;
 }
 
-.nav-title .count {
-  font-size: calc(10px * var(--text-scale));
+.nav#privates {
+  flex-grow: 1;
 }
 
-.count::before {
-  content: "(";
+.nav-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 4px;
+  padding: 0 calc(var(--nav-edge) + 8px) 0 calc(var(--nav-edge) + var(--nav-pad));
+  font-size: calc(12px * var(--text-scale));
+  line-height: calc(16px * var(--text-scale));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--sidebar-muted);
+
+  & .join-channel,
+  & .add-connection {
+    margin-left: auto;
+    cursor: pointer;
+    font-size: calc(12px * var(--text-scale));
+    color: var(--sidebar-muted);
+
+    &:hover {
+      color: var(--sidebar-text-strong);
+    }
+  }
+
+  & .nav-chevron {
+    font-size: calc(9px * var(--text-scale));
+    transition: transform 0.15s;
+  }
 }
 
-.count::after {
-  content: ")";
+/* the first heading, under the switcher */
+#nav > .nav-title:first-of-type {
+  margin-top: 4px;
 }
 
+.nav-title.expandable {
+  cursor: pointer;
+
+  &:hover {
+    color: var(--sidebar-text-strong);
+  }
+}
+
+/* collapsed Networks: only the active and disconnected networks show */
 .nav-title.expandable.collapsed {
-  padding-bottom: 0;
+  & .nav-chevron {
+    transform: rotate(-90deg);
+  }
 
   & + .nav li {
     display: none;
@@ -288,158 +293,147 @@ div.flex-wrap {
 
   & + #status li.active,
   & + #status li.disconnected {
-    display: block;
+    display: flex;
   }
-}
-
-.nav#privates {
-  flex-grow: 1;
-}
-
-.nav-title.networks {
-  padding: 5px 10px 5px 5px;
-  margin: 0;
-
-  /* after the count, so the title lines up with the others */
-  &::after {
-    content: "\f1e6";
-    font-family: var(--fa-family-classic);
-    color: var(--sidebar-muted);
-    font-size: calc(12px * var(--text-scale));
-    line-height: calc(12px * var(--text-scale));
-    margin-left: 6px;
-  }
-}
-
-.nav-title {
-  padding: 0 10px 0 5px;
-  margin: 15px 0 5px 0;
-  font-size: calc(15px * var(--text-scale));
-  color: var(--sidebar-link);
-  font-weight: normal;
-}
-
-.nav-title.expandable {
-  cursor: pointer;
-}
-
-.nav-title-text {
-  display: inline-block;
-  padding-left: 4px;
-}
-
-.nav-title.expandable:hover {
-  color: var(--sidebar-text-strong);
 }
 
 .nav li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 1px var(--nav-edge);
+  padding: 6px var(--nav-pad);
+  border-radius: 6px;
   cursor: pointer;
-  padding: 5px 0px 5px 5px;
-  color: var(--sidebar-text);
-  font-size: calc(15px * var(--text-scale));
-  line-height: calc(15px * var(--text-scale));
   list-style: none;
+  font-size: calc(15px * var(--text-scale));
+  line-height: calc(20px * var(--text-scale));
+  color: var(--sidebar-link);
 
   @media (max-width: 800px) {
-    padding: 10px 0px 10px 5px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  /* the row's icon, by panel type (template.js nav_item) */
+  /* a fixed box a line tall, so the bigger # and @ don't make their rows
+     taller than the others */
+  & .nav-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(16px * var(--text-scale));
+    height: calc(20px * var(--text-scale));
+    overflow: visible;
+    font-family: var(--fa-family-classic);
+    font-weight: 900;
+    font-size: calc(14px * var(--text-scale));
+    color: var(--sidebar-muted);
+  }
+
+  & .nav-icon.channel::before,
+  & .nav-icon.private::before {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: calc(18px * var(--text-scale));
+  }
+
+  & .nav-icon.channel::before { content: "#"; }
+  & .nav-icon.private::before { content: "@"; }
+  & .nav-icon.status::before { content: "\f1e6"; }
+  & .nav-icon.highlights::before { content: "\f005"; }
+
+  & a.panel-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit;
   }
 
   & a.edit-panel {
-    display: block;
-    float: right;
-    margin-right: 10px;
-    font-size: calc(15px * var(--text-scale));
-    height: calc(15px * var(--text-scale));
+    flex: none;
+    margin-left: auto;
+    font-size: calc(12px * var(--text-scale));
     opacity: 0;
     color: var(--sidebar-link);
 
     @media (max-width: 800px) {
       opacity: 1;
-      margin-right: 15px;
+    }
+
+    &:hover {
+      color: var(--sidebar-text-strong);
     }
   }
 
+  &:hover a.edit-panel,
   &.active a.edit-panel {
-    color: var(--sidebar-text-strong);
-  }
-
-  &:hover a.edit-panel {
     opacity: 1;
   }
 
-  & a.edit-panel:hover {
-    color: var(--sidebar-text-strong);
+  &:hover {
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text);
   }
 
-  &.unread a.panel-name {
-    font-weight: bold;
-    color: var(--sidebar-text-strong);
-  }
-
-  &.highlighted::before {
-    content: "\f111";
-    color: var(--sidebar-highlight);
-  }
-
-  &.disconnected::before {
-    content: "\f1e6";
-    color: var(--sidebar-alert);
-  }
-
-  &::before {
-    content: '';
-    font-family: var(--fa-family-classic);
-    font-size: calc(12px * var(--text-scale));
-    line-height: calc(12px * var(--text-scale));
-    width: 14px;
-    text-align: center;
-    display: inline-block;
-  }
-
-  &.dragging {
-    opacity: 0.5;
-  }
-
-  &.active:hover,
-  &.active {
+  &.active,
+  &.active:hover {
     background: var(--sidebar-active);
-  }
-
-  &.active.disconnected a,
-  &.active a {
     color: var(--sidebar-text-strong);
+
+    & .nav-icon,
+    & a.edit-panel {
+      color: var(--sidebar-text-strong);
+    }
   }
 
-  &.selected a,
   &.selected {
     background: var(--sidebar-selected) !important;
     color: var(--sidebar-text-strong) !important;
   }
 
-  &:hover {
-    background: var(--sidebar-hover);
+  &.unread,
+  &.missed {
+    color: var(--sidebar-text-strong);
+    font-weight: 600;
+
+    & .nav-icon {
+      color: var(--sidebar-text);
+    }
   }
 
-  & a {
-    color: var(--sidebar-link);
+  /* a highlight: a dot in the inset left of the pill */
+  &.highlighted {
+    color: var(--sidebar-text-strong);
+    font-weight: 600;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: calc(1px - var(--nav-edge));
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: var(--sidebar-highlight);
+    }
   }
 
-  &.disconnected a {
+  &.disconnected {
     color: var(--sidebar-link-disconnected);
+
+    & .nav-icon {
+      color: var(--sidebar-alert);
+    }
   }
-}
 
-.nav-title .join-channel,
-.nav-title .add-connection {
-  display: inline-block;
-  cursor: pointer;
-  float: right;
-  margin-top: 6px;
-  color: var(--sidebar-link);
-  font-size: calc(12px * var(--text-scale));
-
-  @media (max-width: 800px) {
-    display: none;
+  &.dragging {
+    opacity: 0.5;
   }
 }
 
@@ -447,11 +441,6 @@ div.flex-wrap {
   content: "\f0f6";
   font-family: var(--fa-family-classic);
   padding-right: 5px;
-}
-
-.nav-title .join-channel:hover,
-.nav-title .add-connection:hover {
-  color: var(--sidebar-text-strong);
 }
 
 /* the menu under the header's chevron */
