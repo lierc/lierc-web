@@ -1427,20 +1427,8 @@ export class App {
 
     const dialog = this.new_dialog("connection", vars);
 
-    // Edit: Enter means Save & Reconnect, except in the highlight and alias
-    // fields, where it means Save, which doesn't reconnect (the browser's
-    // own Enter would press the footer's first submit button, Save)
-    const save = dialog.el.querySelector('button[name="save"]');
-    const reconnect = dialog.el.querySelector('button[name="connect"]');
-    if (save) {
-      dialog.el.addEventListener('keydown', (e) => {
-        if (e.key != "Enter" || e.isComposing || e.target.nodeName != "INPUT"
-            || e.target.type == "file")
-          return;
-        e.preventDefault();
-        (["Highlight", "Alias"].includes(e.target.name) ? save : reconnect).click();
-      });
-    }
+    // Edit: Enter is the browser's, which presses the footer's first submit
+    // button, Save, which doesn't reconnect
 
     if (!connection)
       this.bind_network_presets(dialog.el);
@@ -1458,7 +1446,8 @@ export class App {
     dialog.el.addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.target;
-      // Save stores only the highlights and alias, without reconnecting
+      // Save saves every field without reconnecting: server changes are
+      // used from the next reconnect. Save & Reconnect saves and reconnects.
       const save_only = connection && e.submitter?.name == "save";
       const method = form.getAttribute('method');
       const action = save_only
@@ -1489,19 +1478,14 @@ export class App {
         data.Metadata = { avatar };
 
       try {
-        const body = save_only
-          ? { Highlight: data.Highlight, Alias: data.Alias }
-          : data;
         await this.api.request(method, action, {
-          body: JSON.stringify(body)
+          body: JSON.stringify(data)
         });
-        // without a reconnect (Save, or Save & Reconnect with the same
-        // server settings) no create_connection event renames the status
-        // panel, so rename it here: to the host if the alias was cleared,
-        // the saved one for Save, which doesn't save the form's
+        // without a reconnect (Save) no create_connection event renames the
+        // status panel, so rename it here: to the host if the alias was
+        // cleared
         if (connection)
-          this.rename_connection(connection.Id, data.Alias.trim()
-            || (save_only ? connection.Config.Host : data.Host.trim()));
+          this.rename_connection(connection.Id, data.Alias.trim() || data.Host.trim());
         this.close_dialog();
       }
       catch (e) {

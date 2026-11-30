@@ -50,8 +50,8 @@ const modal = (v) => {
 };
 
 const templates = {
-  // Add a network, or Edit network (v.edit): in Edit the server fields
-  // are saved with Save & Reconnect and the preferences with Save
+  // Add a network, or Edit network (v.edit): in Edit, Save saves every
+  // field and Save & Reconnect saves them and reconnects
   connection: (v) => {
     const server = html`
         ${v.edit ? "" : html`
@@ -132,9 +132,9 @@ const templates = {
       title: v.edit ? "Edit network" : "Add a network",
       subtitle: v.subtitle,
       body: v.edit ? html`
-        <h3 class="form-group-head">Server <span>· saved with Save &amp; Reconnect</span></h3>
+        <h3 class="form-group-head">Server <span>· changes apply when the network reconnects</span></h3>
         ${server}
-        <h3 class="form-group-head">Preferences <span>· saved with Save</span></h3>
+        <h3 class="form-group-head">Preferences</h3>
         ${prefs}` : html`
         ${server}
         ${prefs}
