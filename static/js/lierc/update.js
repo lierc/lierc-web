@@ -32,10 +32,19 @@ function laterMinor(a, b) {
   return a.major > b.major || (a.major == b.major && a.minor > b.minor);
 }
 
+// What version.json's data names, next to page: "major" (a later major),
+// "minor" (a later minor of the same major), or null (a patch, the same
+// release, an older one, or nothing readable).
+export function releaseKind(page, data) {
+  const release = parseRelease(data?.release);
+  if (!page || !release || !laterMinor(release, page))
+    return null;
+  return release.major > page.major ? "major" : "minor";
+}
+
 // Whether version.json's data names a newer major or minor than page.
 export function isNewer(page, data) {
-  const release = parseRelease(data?.release);
-  return !!(page && release && laterMinor(release, page));
+  return releaseKind(page, data) != null;
 }
 
 // Checks every interval, and when the page comes back into view if the last
@@ -43,8 +52,8 @@ export function isNewer(page, data) {
 // load: a page that just loaded is current. A newer release counts only if
 // the page a reload would load carries it too: if a deploy hasn't purged
 // the old page from Fastly yet, a reload would land back here, so nothing
-// is shown and the next check tries again. On finding it, it calls onUpdate
-// once and stops. Failures are ignored until the next check.
+// is shown and the next check tries again. On finding it, it calls
+// onUpdate(kind), kind "major" or "minor" (releaseKind), once and stops. Failures are ignored until the next check.
 export class UpdateCheck {
   #doc; #fetch; #now; #setInterval; #clearInterval; #interval; #onUpdate;
   #page; #last; #timer = null; #done = false;
@@ -86,7 +95,8 @@ export class UpdateCheck {
     catch (e) {
       return;
     }
-    if (this.#done || !isNewer(this.#page, data))
+    const kind = releaseKind(this.#page, data);
+    if (this.#done || !kind)
       return;
     try {
       const res = await this.#fetch(PAGE_URL, { cache: "no-cache" });
@@ -102,6 +112,6 @@ export class UpdateCheck {
     this.#done = true;
     this.#clearInterval(this.#timer);
     this.#doc.removeEventListener("visibilitychange", this.#onVisible);
-    this.#onUpdate();
+    this.#onUpdate(kind);
   }
 }
