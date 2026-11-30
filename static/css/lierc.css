@@ -2824,3 +2824,76 @@ dialog.modal {
     border-color: var(--required);
   }
 }
+
+/* Add and Edit network (template.js connection) */
+.modal-card.config {
+  width: 520px;
+
+  /* Edit's two groups: what Save & Reconnect and Save each cover */
+  & .form-group-head {
+    margin: 4px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--popup-border);
+    font-size: 14px;
+    color: var(--popup-text-strong);
+
+    & span {
+      font-weight: normal;
+      color: var(--popup-muted);
+    }
+
+    &:not(:first-child) {
+      margin-top: 20px;
+    }
+  }
+
+  & label span {
+    font-weight: normal;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  & .input-h-group .input-group.port {
+    flex: 0 0 6em;
+  }
+
+  & .input-h-group .input-group.check {
+    flex: 0 0 auto;
+
+    & input {
+      display: block;
+      margin: 10px auto 0;
+    }
+  }
+
+  & .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: normal;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--popup-text);
+  }
+
+  & p.note {
+    margin: 0;
+    text-align: left;
+    font-size: 12px;
+    color: var(--popup-muted);
+  }
+
+  & .avatar-row .button {
+    padding: 6px 12px;
+  }
+
+  /* a phone: Delete on a row of its own above the others */
+  & .modal-foot .button.danger {
+    @media (max-width: 800px) {
+      flex: 1 0 100%;
+      margin-right: 0;
+    }
+  }
+}

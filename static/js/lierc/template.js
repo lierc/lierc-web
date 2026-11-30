@@ -50,11 +50,10 @@ const modal = (v) => {
 };
 
 const templates = {
-  connection: (v) => html`
-    <section class="dialog config">
-      <a href="#" class="close">close</a>
-      <h2>${v.edit ? "Edit connection" : "Add a connection"}</h2>
-      <form method="${v.method}" action="${v.action}">
+  // Add a network, or Edit network (v.edit): in Edit the server fields
+  // are saved with Save & Reconnect and the preferences with Save
+  connection: (v) => {
+    const server = html`
         ${v.edit ? "" : html`
         <fieldset class="input-group network-preset">
           <label for="network">Network</label>
@@ -69,11 +68,11 @@ const templates = {
             <label for="host">Address <span class="required">*</span></label>
             <input name="Host" type="text" value="${v.Host}" placeholder="irc.libera.chat" required>
           </fieldset>
-          <fieldset class="input-group">
+          <fieldset class="input-group port">
             <label for="port">Port <span class="required">*</span></label>
             <input name="Port" type="number" value="${v.Port}" required>
           </fieldset>
-          <fieldset class="input-group">
+          <fieldset class="input-group check">
             <label for="ssl">TLS</label>
             <input name="Ssl" type="checkbox"${v.Ssl ? safe(" checked=checked") : ""}>
           </fieldset>
@@ -94,29 +93,19 @@ const templates = {
             <input name="Pass" type="text" value="${v.Pass}">
           </fieldset>
         </div>
-        <div class="input-h-group">
-          <fieldset class="input-group" style="width:100%">
-            <input style="float:left" name="SASL" type="checkbox"${v.SASL ? safe(" checked=checked") : ""}>
-            <label style="float:left;width:auto" for="sasl">Require SASL</label>
-          </fieldset>
-        </div>
-        ${v.edit ? html`
-        <fieldset class="section-actions">
-          <input type="submit" name="connect" value="Save & Reconnect" style="font-weight:bold">
-          <p class="note"><span class="required">*</span> required</p>
-        </fieldset>
-        ` : ""}
-        <hr>
+        <label class="checkbox-row">
+          <input name="SASL" type="checkbox"${v.SASL ? safe(" checked=checked") : ""}>
+          Require SASL
+        </label>`;
+    const prefs = html`
         ${v.edit ? "" : html`
         <fieldset class="input-group">
-          <label for="channels">Channels
-            <span>(comma separated)</span>
-          </label>
+          <label for="channels">Channels <span>(comma separated)</span></label>
           <input name="Channels" type="text" value="${v.Channels}">
         </fieldset>
         `}
         <fieldset class="input-group">
-          <label for="highlight">Highlight words (comma separated)</label>
+          <label for="highlight">Highlight words <span>(comma separated)</span></label>
           <input name="Highlight" type="text" value="${v.Highlight}">
         </fieldset>
         <fieldset class="input-group">
@@ -131,29 +120,34 @@ const templates = {
           <div class="avatar-row">
             <span class="avatar-preview">${v.avatar_preview ? html`<img src="${v.avatar_preview}" alt="">` : ""}</span>
             <input name="avatar" type="file" accept="image/*" hidden>
-            <button type="button" class="avatar-choose">Choose image…</button>
-            <button type="button" class="avatar-remove"${v.avatar_preview ? "" : html` hidden`}>Remove</button>
+            <button type="button" class="avatar-choose button">Choose image…</button>
+            <button type="button" class="avatar-remove button"${v.avatar_preview ? "" : html` hidden`}>Remove</button>
           </div>
           <p class="note avatar-status"></p>
         </fieldset>
-        ` : ""}
-        ${v.edit ? html`
-        <fieldset class="section-actions">
-          <input type="submit" name="save" value="Save">
-        </fieldset>
-        ` : ""}
-
-        <fieldset class="submit-group">
-          ${v.edit ? html`
-          <input type="submit" value="&#xf071; Delete" class="delete-connection">
-          ` : html`
-          <input type="submit" name="connect" value="Connect">
-          <p style="float:right" class="note"><span class="required">*</span> required</p>
-          `}
-        </fieldset>
-      </form>
-    </section>
-  `,
+        ` : ""}`;
+    return modal({
+      class: "config",
+      form: { method: v.method, action: v.action },
+      title: v.edit ? "Edit network" : "Add a network",
+      subtitle: v.subtitle,
+      body: v.edit ? html`
+        <h3 class="form-group-head">Server <span>· saved with Save &amp; Reconnect</span></h3>
+        ${server}
+        <h3 class="form-group-head">Preferences <span>· saved with Save</span></h3>
+        ${prefs}` : html`
+        ${server}
+        ${prefs}
+        <p class="note"><span class="required">*</span> required</p>`,
+      footer: v.edit ? html`
+        <button type="button" class="button danger delete-connection">Delete</button>
+        <button type="button" class="button" data-close>Cancel</button>
+        <button type="submit" class="button" name="save">Save</button>
+        <button type="submit" class="button primary" name="connect">Save &amp; Reconnect</button>` : html`
+        <button type="button" class="button" data-close>Cancel</button>
+        <button type="submit" class="button primary" name="connect">Connect</button>`,
+    });
+  },
 
   date_separator: (v) => html`
     <div class="date-separator">

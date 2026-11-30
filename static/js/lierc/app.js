@@ -1387,6 +1387,7 @@ export class App {
       vars.action = `/connection/${connection.Id}`;
       vars.method = "PUT";
       vars.edit = true;
+      vars.subtitle = config.Alias || config.Host;
       // while it's connected the nick is changed with /nick; the field is
       // only for a closed connection, such as one whose nick the server
       // refused
@@ -1425,18 +1426,19 @@ export class App {
 
     const dialog = this.new_dialog("connection", vars);
 
-    // Enter presses the form's first button, Save & Reconnect; in the
-    // highlight and alias fields it means Save, which doesn't reconnect
-    const save = dialog.el.querySelector('input[name="save"]');
+    // Edit: Enter means Save & Reconnect, except in the highlight and alias
+    // fields, where it means Save, which doesn't reconnect (the browser's
+    // own Enter would press the footer's first submit button, Save)
+    const save = dialog.el.querySelector('button[name="save"]');
+    const reconnect = dialog.el.querySelector('button[name="connect"]');
     if (save) {
-      for (const input of dialog.el.querySelectorAll('input[name="Highlight"], input[name="Alias"]')) {
-        input.addEventListener('keydown', (e) => {
-          if (e.key == "Enter") {
-            e.preventDefault();
-            save.click();
-          }
-        });
-      }
+      dialog.el.addEventListener('keydown', (e) => {
+        if (e.key != "Enter" || e.isComposing || e.target.nodeName != "INPUT"
+            || e.target.type == "checkbox" || e.target.type == "file")
+          return;
+        e.preventDefault();
+        (["Highlight", "Alias"].includes(e.target.name) ? save : reconnect).click();
+      });
     }
 
     if (!connection)
