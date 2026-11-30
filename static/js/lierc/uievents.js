@@ -1,11 +1,10 @@
 import { Emoji } from "./emoji.js";
 import { Unformat } from "./format.js";
-import { byte_length, split_bytes } from "./split.js";
+import { privmsg_lines } from "./split.js";
 import { reply_lines } from "./reply.js";
 import { upload_image } from "./upload.js";
 
 export const UIEvents = function(app) {
-  const max_userhost_len = 63 + 10 + 1;
   const mac = /^Mac/.test(window.navigator.platform);
   const narrow = window.matchMedia('(max-width: 800px)'); // lierc.css's mobile layout
 
@@ -441,26 +440,12 @@ export const UIEvents = function(app) {
       throw "Can not message a status";
     }
     else {
-      const lines = value.split(/[\r\n]/);
-
-      for (let j=0; j < lines.length; j++) {
-        const value = lines[j];
-        if (!value)
-          continue;
-
-        // the room left for text once the server has added our prefix
-        // when it relays the line, all in bytes (liercd refuses a line
-        // over IRC's limit rather than let the server cut it short)
-        // https://github.com/irssi/irssi/blob/fcd3ec467ff0e5943f34bb3a906bbe07ba6963ff/src/irc/core/irc-servers.c#L207
-        const privmsg = `PRIVMSG ${panel.name} :`;
-        const max = 510 - "!: PRIVMSG :".length - byte_length(panel.name) - byte_length(connection.nick) - max_userhost_len;
-        if (byte_length(value) > max * 20) {
-          alert("This is too much text!");
-          return;
-        }
-        for (const piece of split_bytes(value, max)) {
-          send.push(privmsg + piece);
-        }
+      try {
+        send.push(...privmsg_lines(panel.name, value, connection.nick));
+      }
+      catch (e) {
+        alert(e.message);
+        return;
       }
     }
 
