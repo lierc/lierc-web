@@ -2184,117 +2184,6 @@ ol.no-reply li.message .message-reply {
 
 /* ===== Dialogs and overlays ===== */
 
-.overlay {
-  z-index: 9999999;
-  position: fixed;
-  top: 0px;
-  left: 0px;
-  right: 0px;
-  bottom: 0px;
-  background: var(--overlay-bg);
-  text-align: center;
-  color-scheme: var(--color-scheme);
-
-  & select,
-  & label,
-  & input[type=text],
-  & input[type=number],
-  & input[type=email],
-  & input[type=password] {
-    width: 100%;
-    box-sizing: border-box;
-    display: block;
-  }
-
-  & input[type=number] {
-    width: 4.8em;
-  }
-
-  & select,
-  & input[type=number],
-  & input[type=text],
-  & input[type=email],
-  & input[type=password] {
-    font-size: 12px;
-    padding: 5px;
-  }
-
-  & .input-group {
-    margin: 0;
-    padding: 0;
-    margin-top: 8px;
-    border: none;
-  }
-
-  & .input-h-group {
-    display: flex;
-    flex-direction: row;
-
-    & .input-group {
-      position: relative;
-      margin-left: 8px;
-    }
-
-    &:first-child .input-group {
-      margin-top: 0;
-    }
-
-    & .input-group:first-child {
-      margin-left: 0;
-    }
-  }
-
-  & .required {
-    font-weight: bold;
-    color: var(--required);
-  }
-
-  & hr {
-    border: none;
-    border-top: 1px solid var(--popup-border);
-    height: 0;
-  }
-
-  /* the edit dialog's Save & Reconnect and Save, each under its fields */
-  & .section-actions {
-    margin: 12px 0 0;
-    padding: 0;
-    border: none;
-    display: flex;
-    align-items: center;
-
-    /* the button on the left, "* required" on the right */
-    & .note {
-      margin-left: auto;
-    }
-  }
-
-  & .submit-group {
-    margin: 0;
-    padding: 0;
-    margin-top: 12px;
-    padding-top: 12px;
-    border: none;
-    border-top: 1px solid var(--popup-border);
-  }
-
-  & h2 {
-    font-size: 18px;
-    margin-top: 0;
-    border-bottom: 1px solid var(--popup-border);
-    margin-bottom: 12px;
-  }
-
-  & label {
-    color: var(--popup-label);
-    margin-bottom: 3px;
-  }
-
-  & input {
-    font-size: 15px;
-  }
-}
-
 /* the image viewer: the image on the dimmed page, no card; the <dialog>
    fills the screen so a click beside the image lands in it (and closes) */
 dialog.modal.modal-image-popup {
@@ -2361,43 +2250,11 @@ dialog.modal.modal-image-popup {
   }
 }
 
-.dialog {
-  display: none;
-  text-align: left;
-  margin: 20px auto;
-  font-size: 12px;
-  background: var(--popup-bg);
-  color: var(--popup-text);
-  border-top: 1px solid var(--popup-bevel);
-  border-left: 1px solid var(--popup-bevel);
-  border-right: 1px solid var(--popup-border);
-  border-bottom: 1px solid var(--popup-border);
-  box-shadow: 0 0 4px rgba(0,0,0,0.5);
-  border-radius: 2px;
-  padding: 15px;
-  width: 200px;
-
-  &.config {
-    width: 250px;
-  }
-
-  .overlay & {
-    display: inline-block;
-  }
-}
-
 p.note {
   font-size: 12px;
   margin: 0;
   padding: 0;
   text-align: right;
-}
-
-.dialog a.close {
-  color: var(--popup-text-strong);
-  display: inline-block;
-  float: right;
-  font-size: 12px;
 }
 
 /* the Logins dialog (app.js show_logins) */
@@ -2451,8 +2308,7 @@ p.note {
   }
 }
 
-.end-login,
-.delete-connection {
+.end-login {
   color: var(--red);
   background: transparent;
   border: 1px solid var(--red);
@@ -2509,30 +2365,6 @@ p.note {
 
   & dd {
     margin: 0 0 8px;
-  }
-}
-
-/* Dialogs go full screen on mobile. This comes after .help so it also
-   wins over the help dialog's size and spacing. */
-.dialog {
-  @media (max-width: 800px) {
-    position: absolute;
-    width: auto;
-    display: none;
-    top: 0px;
-    left: 0px;
-    bottom: 0px;
-    right: 0px;
-    margin: 0;
-    font-size: 15px;
-    background: var(--popup-bg);
-    border-top: none;
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
-    box-shadow: none;
-    border-radius: 0px;
-    padding: 10px;
   }
 }
 
