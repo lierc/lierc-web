@@ -725,7 +725,6 @@ export class App {
         this.focused = null;
     }
 
-    this.update_nav_counts();
     this.update_favicon();
   }
 
@@ -751,23 +750,6 @@ export class App {
   update_favicon() {
     const {state, count} = favicon_state(Object.values(this.panels), this.background);
     this.favicon.show(state, count);
-  }
-
-  update_nav_counts() {
-    this.elem.status
-      .previousSibling.previousSibling
-      .querySelector('.count')
-      .textContent = this.elem.status.querySelectorAll("li").length
-
-    this.elem.privates
-      .previousSibling.previousSibling
-      .querySelector(".count")
-      .textContent = this.elem.privates.querySelectorAll("li").length;
-
-    this.elem.channels
-      .previousSibling.previousSibling
-      .querySelector(".count")
-      .textContent = this.elem.channels.querySelectorAll("li").length;
   }
 
   add_panel(name, connection, opts) {
@@ -835,7 +817,6 @@ export class App {
     else
       this.insert_sorted_nav(panel);
 
-    this.update_nav_counts();
 
     if (panel.type == "channel")
       this.ignore_events_pref(panel);

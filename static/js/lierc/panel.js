@@ -19,6 +19,9 @@ const nick_rank = (sigils) => {
   return i == -1 ? NICK_RANKS.length : i;
 };
 
+// a sidebar row's icon class, by panel type (lierc.css draws it)
+const NAV_ICONS = { channel: "channel", private: "private", status: "status", search: "highlights" };
+
 export class Panel {
   constructor(opts) {
     this.name = opts.name;
@@ -238,9 +241,16 @@ export class Panel {
     setTimeout(() => { this.scroll_bottom(0) } , 10);
   }
 
+  // the name in the sidebar: a channel's without its first #, which its
+  // icon shows (data-name keeps the full name, for the switcher)
+  nav_name() {
+    return this.type == "channel" ? this.name.replace(/^#/, "") : this.name;
+  }
+
   build_nav() {
     const html = Template('nav_item', {
-      name: this.name,
+      name: this.nav_name(),
+      icon: NAV_ICONS[this.type] ?? "",
       editable: this.editable,
       id: this.id,
     });
@@ -251,7 +261,7 @@ export class Panel {
   }
 
   update_nav() {
-    this.elem.nav.querySelector('.panel-name').textContent = this.name;
+    this.elem.nav.querySelector('.panel-name').textContent = this.nav_name();
     this.elem.nav.classList.remove('unread', 'missed', 'highlighted', 'disconnected');
 
     if (this.focused) {
