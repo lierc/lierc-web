@@ -59,6 +59,7 @@ export class App {
     this.default_panel = null;
     this.default_focused = false;
     this.prefs = {};
+    this.prefs_loaded = false;
     this.touchstart = "ontouchstart" in document.documentElement;
     this.mobile = App.detect_mobile();
     // lierc.css's narrow layout: by window width, not by device
@@ -134,6 +135,7 @@ export class App {
   async #start() {
     try {
       this.prefs = await this.get_prefs();
+      this.prefs_loaded = true;
     }
     catch (e) {
       alert(e);
@@ -1595,6 +1597,10 @@ export class App {
   // The Settings dialog: email and push notifications, theme and text
   // size, each applied as soon as it's changed.
   show_settings() {
+    // not before the account's prefs (and push) are known: it would show,
+    // and could save, made-up values
+    if (!this.prefs_loaded || !this.notify)
+      return;
     const labels = {
       "default": "Default", "solarized": "Solarized", "solarized-dark": "Solarized Dark",
       "slack": "Slack", "slack-dark": "Slack Dark", "catppuccin-latte": "Catppuccin Latte",
