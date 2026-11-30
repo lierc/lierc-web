@@ -126,7 +126,7 @@ div.flex-wrap {
 }
 
 .flex-wrap-left {
-  width: 200px;
+  width: 250px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -170,7 +170,7 @@ div.flex-wrap {
 
 #nav {
   position: relative;
-  width: 200px;
+  width: 250px;
   flex-grow: 1;
   flex-shrink: 1;
   box-sizing: border-box;
@@ -827,7 +827,7 @@ ul.channel-controls li a:hover {
 }
 
 .channel-meta {
-  width: 150px;
+  width: 200px;
   overflow: hidden;
   border-left: 1px solid var(--meta-border);
   flex-grow: 0;
@@ -857,7 +857,7 @@ ul.channel-controls li a:hover {
   & ul li {
     list-style: none;
     margin: 0;
-    padding: 2px 15px;
+    padding: 4px 15px;
     position: relative;
     display: flex;
     align-items: center;
