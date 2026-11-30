@@ -301,6 +301,37 @@ const templates = {
       <button type="submit" class="button primary" name="join">Join</button>`,
   }),
 
+  // the Settings dialog (app.js show_settings): each setting applies when
+  // changed; "your account" ones are prefs, "this device" ones local
+  settings: (v) => modal({
+    class: "settings",
+    title: "Settings",
+    body: html`
+      <h3>Notifications</h3>
+      <label class="setting">
+        <span class="setting-name">Email notifications <span class="setting-scope">your account</span></span>
+        <input type="checkbox" name="email" class="switch"${v.email ? safe(" checked") : ""}>
+      </label>
+      <label class="setting">
+        <span class="setting-name">Push notifications <span class="setting-scope">this device</span>
+          <span class="push-reason"></span></span>
+        <input type="checkbox" name="push" class="switch">
+      </label>
+      <h3>Appearance</h3>
+      <label class="setting">
+        <span class="setting-name">Theme <span class="setting-scope">your account</span></span>
+        <select name="theme">
+          ${each(v.themes, (t) => html`<option value="${t.value}"${t.value == v.theme ? safe(" selected") : ""}>${t.label}</option>`)}
+        </select>
+      </label>
+      <label class="setting">
+        <span class="setting-name">Text size <span class="setting-scope">this device</span></span>
+        <select name="text-scale">
+          ${each(v.scales, (s) => html`<option value="${s.value}"${s.value == v.scale ? safe(" selected") : ""}>${s.label}</option>`)}
+        </select>
+      </label>`,
+  }),
+
   // no surrounding whitespace: callers use the element as firstChild
   nav_item: (v) => html`<li data-panel-id="${v.id}"><a class="panel-name">${v.name}</a>${
     v.editable ? html`<a class="fa-solid fa-pencil edit edit-panel" title="Edit"></a>` : ""}</li>`,

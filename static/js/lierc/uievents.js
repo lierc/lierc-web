@@ -634,21 +634,9 @@ export const UIEvents = function(app) {
     app.elem.flex_wrap.classList.toggle('open');
   });
 
-  document.getElementById('web-notify').addEventListener('click', (e) => {
+  clickTouchEvent(document.getElementById('settings'), (e) => {
     e.preventDefault();
-    if (app.notify.subscribed) {
-      app.notify.unsubscribe();
-    }
-    else {
-      app.notify.subscribe();
-    }
-  });
-
-  document.getElementById('email-notify').addEventListener('click', function(e) {
-      e.preventDefault();
-      this.classList.toggle('enabled');
-      const enabled = this.classList.contains('enabled');
-      app.update_pref("email", enabled);
+    app.show_settings();
   });
 
   app.elem.panel.addEventListener('click', (e) => {
@@ -937,11 +925,6 @@ export const UIEvents = function(app) {
   app.elem.panel.addEventListener('transitionend', (e) => {
     if (e.target.matches('li.chat'))
       e.target.classList.remove('loading', 'loaded');
-  });
-
-  app.elem.themes.addEventListener('change', (e) => {
-    const val = app.elem.themes.value;
-    app.set_theme(val);
   });
 
   document.onselectionchange = function(e) {

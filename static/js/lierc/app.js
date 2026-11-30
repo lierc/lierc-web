@@ -15,7 +15,8 @@ import { open_popover, close_popover, open_modal, close_modal, modal_open } from
 import { privmsg_lines } from "./split.js";
 import { Template } from "./template.js";
 import { Render } from "./render.js";
-import { apply_theme } from "./theme.js";
+import { apply_theme, themes } from "./theme.js";
+import { TEXT_SCALES, apply_text_scale, saved_text_scale } from "./text-size.js";
 import { UIEvents } from "./uievents.js";
 import { UpdateCheck } from "./update.js";
 import { upload_image } from "./upload.js";
@@ -86,7 +87,6 @@ export class App {
       flex_wrap: document.querySelector('.flex-wrap'),
       reconnect: document.getElementById('reconnect-status'),
       meta: document.getElementById('meta-channels'),
-      themes: document.getElementById('themes'),
       title_top: document.getElementById('title-top'),
       typing: document.getElementById('typing-indicator')
     };
@@ -143,10 +143,6 @@ export class App {
     this.sorting = this.prefs['sorting'] || [];
     delete this.prefs['sorting'];
 
-    if (this.prefs['email'] === true) {
-      document.getElementById('email-notify')
-        .classList.add('enabled');
-    }
     // always, so a theme cached from another account or device is replaced
     this.set_theme(this.prefs['theme'] || 'default', true);
 
@@ -1596,6 +1592,59 @@ export class App {
     el.querySelector('.avatar-choose').addEventListener('click', () => input.click());
   }
 
+  // The Settings dialog: email and push notifications, theme and text
+  // size, each applied as soon as it's changed.
+  show_settings() {
+    const labels = {
+      "default": "Default", "solarized": "Solarized", "solarized-dark": "Solarized Dark",
+      "slack": "Slack", "slack-dark": "Slack Dark", "catppuccin-latte": "Catppuccin Latte",
+      "catppuccin-frappe": "Catppuccin Frappé", "catppuccin-macchiato": "Catppuccin Macchiato",
+      "catppuccin-mocha": "Catppuccin Mocha",
+    };
+    const dialog = this.new_dialog("settings", {
+      email: this.prefs['email'] === true,
+      themes: ["default", ...themes].map((t) => ({ value: t, label: labels[t] ?? t })),
+      theme: this.theme || "default",
+      scales: TEXT_SCALES.map((s) => ({ value: String(s), label: `${Math.round(s * 100)}%` })),
+      scale: String(saved_text_scale()),
+    });
+    const el = dialog.el;
+    const field = (name) => el.querySelector(`[name="${name}"]`);
+
+    field("email").addEventListener('change', (e) => {
+      this.update_pref("email", e.target.checked);
+    });
+    field("theme").addEventListener('change', (e) => this.set_theme(e.target.value));
+    field("text-scale").addEventListener('change', (e) => apply_text_scale(Number(e.target.value)));
+
+    // push follows the browser's state, live while the dialog is open
+    const push = field("push");
+    const reason = el.querySelector('.push-reason');
+    const reasons = {
+      checking: "Checking…",
+      unsupported: "Not supported in this browser",
+      blocked: "Blocked in this browser's settings",
+    };
+    const show_push = () => {
+      const state = this.notify.state;
+      push.checked = state == "on";
+      push.disabled = state in reasons;
+      reason.textContent = reasons[state] ?? "";
+    };
+    show_push();
+    this.notify.addEventListener('change', show_push);
+    dialog.on_close = () => this.notify.removeEventListener('change', show_push);
+    push.addEventListener('change', () => {
+      // shown as it was until the browser answers
+      push.checked = !push.checked;
+      push.disabled = true;
+      if (this.notify.subscribed)
+        this.notify.unsubscribe().finally(show_push);
+      else
+        this.notify.subscribe().finally(show_push);
+    });
+  }
+
   // Opens the card for nick (on the focused panel's connection) beside
   // anchor; prefix is the chat line's, for someone the connection no
   // longer knows. Its box sends them a private message.
@@ -2199,7 +2248,8 @@ export class App {
 
   // Opens template name as a dialog (popover.js open_modal): {el (the
   // <dialog>), close()}, kept as this.dialog while it's open; closing it
-  // puts the focus back in the chat input.
+  // runs its on_close, if a caller set one, and puts the focus back in
+  // the chat input.
   new_dialog(name, vars) {
     this.elem.flex_wrap.classList.remove('open');
     const wrap = document.createElement('DIV');
@@ -2208,6 +2258,7 @@ export class App {
       class: `modal-${name.replace(/_/g, "-")}`,
       label: name == "image_popup" ? "Image" : undefined,
       on_close: () => {
+        dialog.on_close?.();
         if (this.dialog != dialog)
           return;
         this.dialog = null;
@@ -2271,7 +2322,6 @@ export class App {
     apply_theme(theme);
     if (this.theme != theme) {
       this.theme = theme;
-      this.elem.themes.value = theme;
       if (!skip_save) {
         this.update_pref("theme", theme);
       }
