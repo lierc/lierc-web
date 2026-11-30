@@ -293,7 +293,9 @@ div.flex-wrap {
   }
 }
 
-/* collapsed Networks: only the active and disconnected networks show */
+/* a collapsed section shows only its open row and rows with unread
+   messages or highlights (missed events don't count); Networks also its
+   disconnected networks */
 .nav-title.expandable.collapsed {
   & .nav-chevron {
     transform: rotate(-90deg);
@@ -303,7 +305,9 @@ div.flex-wrap {
     display: none;
   }
 
-  & + #status li.active,
+  & + .nav li.active,
+  & + .nav li.unread,
+  & + .nav li.highlighted,
   & + #status li.disconnected {
     display: flex;
   }
@@ -345,15 +349,14 @@ div.flex-wrap {
     color: var(--sidebar-muted);
   }
 
-  & .nav-icon.channel::before,
-  & .nav-icon.private::before {
+  & .nav-icon.channel::before {
     font-family: var(--font-ui);
     font-weight: 600;
     font-size: calc(18px * var(--text-scale));
   }
 
   & .nav-icon.channel::before { content: "#"; }
-  & .nav-icon.private::before { content: "@"; }
+  /* private chats: no glyph; the empty slot keeps nicks in line with channel names */
   & .nav-icon.status::before { content: "\f1e6"; }
   & .nav-icon.highlights::before { content: "\f005"; }
 

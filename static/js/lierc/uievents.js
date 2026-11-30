@@ -326,13 +326,32 @@ export const UIEvents = function(app) {
     el.addEventListener('click', (e) => app.config_modal(e));
   });
 
-  document.querySelectorAll('#nav .nav-title')
+  // which sections are collapsed, per device: { <list id>: true|false };
+  // a section not in it keeps index.html's default (Networks collapsed)
+  const saved_collapsed = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem('nav-collapsed'));
+      return v && typeof v == 'object' ? v : {};
+    } catch {
+      return {};
+    }
+  };
+
+  document.querySelectorAll('#nav .nav-title.expandable')
     .forEach((el) => {
+      const list = el.nextElementSibling.id;
+      const saved = saved_collapsed();
+      if (typeof saved[list] == 'boolean')
+        el.classList.toggle('collapsed', saved[list]);
+
       // anywhere on the heading but its + (join, add) toggles it
       el.addEventListener('click', (e) => {
         if (!e.target.closest('.join-channel, .add-connection')) {
           e.preventDefault();
-          el.classList.toggle('collapsed');
+          const collapsed = el.classList.toggle('collapsed');
+          try {
+            localStorage.setItem('nav-collapsed', JSON.stringify({ ...saved_collapsed(), [list]: collapsed }));
+          } catch {}
         }
       });
     });
