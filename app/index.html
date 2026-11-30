@@ -78,12 +78,39 @@
         <div id="toggle-nicks" class="fa-solid fa-ellipsis-vertical" title="Channel info"></div>
 
         <div class="flex-wrap-panel">
-          <div id="panel-scroll" tabindex="0">
-            <div id="panel-inner-scroll">
-              <div id="filler"></div>
-              <main id="panel"></main>
-              <div id="react"></div>
+          <!-- the messages and the input, as wide as each other; the
+               channel panel beside them runs to the bottom -->
+          <div class="chat-column">
+            <div id="panel-scroll" tabindex="0">
+              <div id="panel-inner-scroll">
+                <div id="filler"></div>
+                <main id="panel"></main>
+                <div id="react"></div>
+              </div>
             </div>
+            <footer id="foot">
+              <ul id="emoji-complete" hidden></ul>
+              <div id="reply-bar" hidden><span class="reply-bar-label">Replying to</span> <span class="reply-original-nick"></span> <span class="reply-original-text"></span><button type="button" class="reply-cancel" title="Cancel reply (Esc)">✕</button></div>
+              <div id="input-box">
+                <form id="input"></form>
+                <div id="emoji" class="popup-toggle">
+                  <div class="emoji-popup">
+                    <nav class="emoji-groups"></nav>
+                    <div class="emoji-list"></div>
+                    <form class="emoji-search"><input placeholder="Filter" type="text"><button type="button" class="emoji-tone" title="Skin tone">✋</button></form>
+                  </div>
+                </div>
+                <div id="upload" class="popup-toggle">
+                  <div class="upload-popup">
+                    <form method="POST" id="image-upload-form">
+                      <input type="file" name="image" id="image-upload-input" />
+                      <input type="submit" name="upload" value="Upload &#xf03e;">
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <p id="typing-indicator"></p>
+            </footer>
           </div>
           <div class="channel-meta">
             <ul class="channel-controls">
@@ -98,30 +125,6 @@
             <div id="nicks"></div>
           </div>
         </div>
-
-        <footer id="foot">
-          <ul id="emoji-complete" hidden></ul>
-          <div id="reply-bar" hidden><span class="reply-bar-label">Replying to</span> <span class="reply-original-nick"></span> <span class="reply-original-text"></span><button type="button" class="reply-cancel" title="Cancel reply (Esc)">✕</button></div>
-          <div id="input-box">
-            <form id="input"></form>
-            <div id="emoji" class="popup-toggle">
-              <div class="emoji-popup">
-                <nav class="emoji-groups"></nav>
-                <div class="emoji-list"></div>
-                <form class="emoji-search"><input placeholder="Filter" type="text"><button type="button" class="emoji-tone" title="Skin tone">✋</button></form>
-              </div>
-            </div>
-            <div id="upload" class="popup-toggle">
-              <div class="upload-popup">
-                <form method="POST" id="image-upload-form">
-                  <input type="file" name="image" id="image-upload-input" />
-                  <input type="submit" name="upload" value="Upload &#xf03e;">
-                </form>
-              </div>
-            </div>
-          </div>
-          <p id="typing-indicator"></p>
-        </footer>
       </div>
     </div>
 

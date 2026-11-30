@@ -153,6 +153,34 @@ div.flex-wrap {
   flex-direction: row;
   flex-grow: 1;
   overflow: hidden;
+
+  /* a phone: the channel panel, when shown, takes the messages' place
+     above the input */
+  @media (max-width: 800px) {
+    flex-direction: column;
+
+    & .channel-meta {
+      order: -1;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+  }
+}
+
+/* the messages and, under them, the input: as wide as each other, with
+   the channel panel beside them running to the bottom */
+.chat-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+
+  @media (max-width: 800px) {
+    body.show-nicklist & {
+      flex: 0 0 auto;
+    }
+  }
 }
 
 #panel-scroll {
