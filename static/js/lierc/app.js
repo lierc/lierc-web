@@ -8,9 +8,13 @@ import { Dialog } from "./dialog.js";
 import { Emoji } from "./emoji.js";
 import { Favicon, favicon_state } from "./favicon.js";
 import { NETWORKS, network_for } from "./networks.js";
+import { nick_card_vars } from "./nick-card.js";
 import { share_url } from "./join-link.js";
 import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
+import { open_popover, close_popover } from "./popover.js";
+import { privmsg_lines } from "./split.js";
+import { Template } from "./template.js";
 import { Render } from "./render.js";
 import { apply_theme } from "./theme.js";
 import { UIEvents } from "./uievents.js";
@@ -1284,6 +1288,7 @@ export class App {
   }
 
   focus_panel(id) {
+    close_popover();
     if (this.focused) {
       if (this.focused.id == id)
         return;
@@ -1588,6 +1593,74 @@ export class App {
     // always true here (it's cleared after each upload) and Firefox won't
     // shrink it, which pushed Remove out of the dialog
     el.querySelector('.avatar-choose').addEventListener('click', () => input.click());
+  }
+
+  // Opens the card for nick (on the focused panel's connection) beside
+  // anchor; prefix is the chat line's, for someone the connection no
+  // longer knows. Its box sends them a private message.
+  open_nick_card(anchor, nick, prefix) {
+    const panel = this.focused;
+    const conn = panel && this.connections[panel.connection];
+    if (!conn)
+      return;
+    const wrap = document.createElement('DIV');
+    wrap.innerHTML = Template("nick_card", nick_card_vars(conn, panel.name, nick, prefix));
+    const card = wrap.firstElementChild;
+    if (!open_popover(anchor, card, { class: "nick-card-popover" }))
+      return;
+
+    const form = card.querySelector('.nick-card-send');
+    const input = form.querySelector('input');
+    const error = form.querySelector('.nick-card-error');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value;
+      if (!text.trim() || input.disabled)
+        return;
+      input.disabled = true;
+      error.textContent = "";
+      const failed = await this.send_from_card(conn.id, nick, text);
+      if (failed) {
+        input.disabled = false;
+        error.textContent = failed;
+        input.focus();
+      }
+    });
+    // the box's keys are its own: the app's keydown handler would take
+    // Enter for the main input (and other keys for shortcuts)
+    input.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key == "Enter") {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    // not on touch, where the keyboard would cover the card
+    if (!this.touchstart)
+      input.focus();
+  }
+
+  // Sends text to nick on connection conn_id, from the nick card, then
+  // switches to the private chat with them: "" when sent, else why not.
+  async send_from_card(conn_id, nick, text) {
+    const conn = this.connections[conn_id];
+    let lines;
+    try {
+      lines = privmsg_lines(nick, text, conn.nick);
+    }
+    catch (e) {
+      return e.message;
+    }
+    for (const line of lines) {
+      const res = await this.api.send_line(conn_id, line);
+      if (!res.ok)
+        return res.status == 409
+          ? "Not connected to the server"
+          : res.error || `Couldn't send the message (${res.status})`;
+    }
+    this.add_panel(nick, conn_id, { focus: true });
+    close_popover();
+    return "";
   }
 
   // Waits for the server to confirm our avatar on connection id is now

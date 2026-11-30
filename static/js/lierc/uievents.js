@@ -261,11 +261,15 @@ export const UIEvents = function(app) {
   });
 
   document.addEventListener('click', (e) => {
-    if (e.target.hasAttribute('data-nick')) {
+    // a nick (on a chat line, or anywhere in its nick list row) opens
+    // its card beside it
+    const row = e.target.closest?.('#nicks li');
+    const nick_el = row?.querySelector('[data-nick]')
+      ?? e.target.closest?.('[data-nick]');
+    if (nick_el && !e.target.closest('.popover')) {
       e.preventDefault();
-      const nick = e.target.getAttribute('data-nick');
-      const connection = app.focused.connection;
-      app.add_panel(nick, connection, {focus: true});
+      const prefix = nick_el.closest('li.message')?.irc_message?.Prefix;
+      app.open_nick_card(row ?? nick_el, nick_el.getAttribute('data-nick'), prefix);
     }
     document.querySelectorAll('.popup-toggle.open').forEach((el) => {
       if (!el.contains(e.target)) {
