@@ -1893,6 +1893,7 @@ export class App {
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     };
     const dialog = this.new_dialog("required_update", { time: mmss(left()) }, { dismissable: false });
+    this.required_update_dialog = dialog;
     dialog.el.querySelector(".reload-now").addEventListener("click", () => this.reload_for_update());
     const time = dialog.el.querySelector(".required-update-time");
     this.required_update_timer = setInterval(() => {
@@ -2283,7 +2284,12 @@ export class App {
     return modal_open();
   }
 
+  // Closes the open dialog, but not the required-update popover: a save
+  // or join that was in flight when it opened closes "its" dialog with
+  // this when it finishes.
   close_dialog() {
+    if (this.dialog && this.dialog == this.required_update_dialog)
+      return;
     close_modal();
   }
 
