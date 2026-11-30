@@ -313,6 +313,27 @@ const templates = {
       <button type="submit" class="button primary" name="join">Join</button>`,
   }),
 
+  new_private: (v) => modal({
+    class: "new-private",
+    form: { method: "POST" },
+    title: "New direct message",
+    body: html`
+      <fieldset class="input-group">
+        <label for="nick">Nick</label>
+        <input type="text" name="nick" required autocomplete="off">
+      </fieldset>
+      <fieldset class="input-group">
+        <label for="connection">IRC Network</label>
+        <select name="connection">
+          ${each(v.connections, (c) => html`<option value="${c.id}">${c.host}</option>`)}
+        </select>
+      </fieldset>
+      <p class="new-private-error" hidden></p>`,
+    footer: html`
+      <button type="button" class="button" data-close>Cancel</button>
+      <button type="submit" class="button primary" name="open">Open</button>`,
+  }),
+
   // the Settings dialog (app.js show_settings): each setting applies when
   // changed; "your account" ones are prefs, "this device" ones local
   settings: (v) => modal({

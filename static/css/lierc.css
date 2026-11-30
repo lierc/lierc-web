@@ -280,6 +280,7 @@ div.flex-wrap {
 
   /* on a phone these are in the menu instead */
   & .join-channel,
+  & .new-private,
   & .add-connection {
     margin-left: auto;
     cursor: pointer;
@@ -2262,6 +2263,12 @@ p.note {
   margin: 0;
   padding: 0;
   text-align: right;
+}
+
+/* the New direct message dialog (uievents.js new_private_click) */
+.modal-card.new-private .new-private-error {
+  color: var(--red);
+  margin: 8px 0 0;
 }
 
 /* the Logins dialog (app.js show_logins) */

@@ -312,6 +312,35 @@ export const UIEvents = function(app) {
     });
   }
 
+  // opens (or focuses) a private panel with a nick; nothing is sent until
+  // the first message, as with /query <nick>
+  function new_private_click(e) {
+    e.preventDefault();
+    app.elem.flex_wrap.classList.remove('open');
+    const dialog = app.new_dialog("new_private", {
+      connections: Object.values(app.connections)
+    });
+
+    dialog.el.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nick = dialog.el.querySelector('input[name=nick]').value.trim();
+      const select = dialog.el.querySelector('select');
+      const conn = app.connections[select.options[select.selectedIndex]?.value];
+      const error = dialog.el.querySelector('.new-private-error');
+      const problem = !conn ? "Pick a network"
+        : /[\s,]/.test(nick) || nick.startsWith(":") ? "A nick can't have spaces, commas or a leading colon"
+        : conn.is_channel(nick) ? "That's a channel name: use Join channel"
+        : "";
+      if (problem) {
+        error.textContent = problem;
+        error.hidden = false;
+        return;
+      }
+      app.close_dialog();
+      app.add_panel(nick, conn.id, { focus: true });
+    });
+  }
+
   document.querySelectorAll('#global-controls li.link').forEach((el) => {
     el.addEventListener('click', (e) => {
       app.elem.flex_wrap.classList.remove('open');
@@ -320,6 +349,10 @@ export const UIEvents = function(app) {
 
   document.querySelectorAll('.join-channel').forEach((el) => {
     el.addEventListener('click', join_click);
+  });
+
+  document.querySelectorAll('.new-private').forEach((el) => {
+    el.addEventListener('click', new_private_click);
   });
 
   document.querySelectorAll('.add-connection').forEach((el) => {
@@ -344,9 +377,9 @@ export const UIEvents = function(app) {
       if (typeof saved[list] == 'boolean')
         el.classList.toggle('collapsed', saved[list]);
 
-      // anywhere on the heading but its + (join, add) toggles it
+      // anywhere on the heading but its + (join, message, add) toggles it
       el.addEventListener('click', (e) => {
-        if (!e.target.closest('.join-channel, .add-connection')) {
+        if (!e.target.closest('.join-channel, .new-private, .add-connection')) {
           e.preventDefault();
           const collapsed = el.classList.toggle('collapsed');
           try {
