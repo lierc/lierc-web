@@ -2737,8 +2737,21 @@ dialog.modal {
     color: var(--popup-muted);
   }
 
-  & .avatar-row .button {
+  & .avatar-row .button,
+  & .pass-row .button {
     padding: 6px 12px;
+  }
+
+  /* the saved password's Remove, beside the field */
+  & .pass-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    & input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
   }
 
   /* a phone: Delete on a row of its own above the others */

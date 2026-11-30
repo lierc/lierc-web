@@ -90,7 +90,13 @@ const templates = {
           </fieldset>
           <fieldset class="input-group">
             <label for="pass">Password</label>
-            <input name="Pass" type="text" value="${v.Pass}">
+            ${v.edit ? html`
+            <div class="pass-row">
+              <input name="Pass" type="password" value="" autocomplete="new-password"
+                placeholder="${v.HasPass ? "••••••••" : ""}">
+              ${v.HasPass ? html`<button type="button" class="pass-remove button">Remove</button>` : ""}
+            </div>` : html`
+            <input name="Pass" type="password" value="" autocomplete="new-password">`}
           </fieldset>
         </div>
         <label class="checkbox-row">

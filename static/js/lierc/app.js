@@ -43,6 +43,17 @@ function onlyUnique(value, index, self) {
 }
 
 
+
+// The connection form's password to send: what's typed; in Edit, null if
+// Remove was pressed and nothing typed since, and otherwise nothing
+// (undefined, left out of the JSON), which keeps the saved one.
+function pass_value(form) {
+  const input = form.querySelector('input[name="Pass"]');
+  if (input.value != "" || form.getAttribute('method') != "PUT")
+    return input.value;
+  return input.dataset.remove ? null : undefined;
+}
+
 export class App {
   constructor(url, user) {
     this.user = user;
@@ -1380,7 +1391,9 @@ export class App {
       vars.Ssl = config.Ssl;
       vars.Nick = config.Nick;
       vars.User = config.User;
-      vars.Pass = config.Pass;
+      // the API sends only whether there's a password (an older one sent
+      // it); the field starts empty, and stays empty to keep it
+      vars.HasPass = config.HasPass ?? !!config.Pass;
       vars.Alias = config.Alias;
       vars.SASL = config.SASL;
       vars.Highlight = config.Highlight.join(", ");
@@ -1430,6 +1443,18 @@ export class App {
     // Edit: Enter is the browser's, which presses the footer's first submit
     // button, Save, which doesn't reconnect
 
+    // Remove forgets the saved password on the next save (Pass null); a
+    // password typed in after it is saved instead
+    const pass = dialog.el.querySelector('input[name="Pass"]');
+    const pass_remove = dialog.el.querySelector('.pass-remove');
+    pass_remove?.addEventListener('click', () => {
+      pass.dataset.remove = "1";
+      pass.placeholder = "";
+      pass.value = "";
+      pass_remove.hidden = true;
+      pass.focus();
+    });
+
     if (!connection)
       this.bind_network_presets(dialog.el);
     this.bind_avatar_field(dialog.el, connection?.Id);
@@ -1465,7 +1490,7 @@ export class App {
         // keeps the saved nick, which /nick changes
         Nick: form.querySelector('input[name="Nick"]')?.value,
         User: form.querySelector('input[name="User"]').value,
-        Pass: form.querySelector('input[name="Pass"]').value,
+        Pass: pass_value(form),
         Alias: form.querySelector('input[name="Alias"]').value,
         // only a new connection's form has Channels: after that, joining
         // and leaving channels changes them
