@@ -288,6 +288,21 @@ const templates = {
     v.editable ? html`<a class="fa-solid fa-pencil edit edit-panel" title="Edit"></a>` : ""}</li>`,
 
   nick: (v) => html`<li data-avatar="${v.avatar}" data-color="${v.color}"><span class="nick-avatar" style="background-color: ${v.color}" data-initial="${v.initial}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span><a class="nick-list-nick" data-nick="${v.nick}" data-nick-order="${v.order}">${v.sigil}${v.nick}</a></li>`,
+
+  // the card a click on a nick opens (nick-card.js gives its variables)
+  nick_card: (v) => html`<div class="nick-card">
+    <div class="nick-card-band" style="background-color: ${v.color}"></div>
+    <span class="nick-card-avatar" style="background-color: ${v.color}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+    <div class="nick-card-body">
+      <div class="nick-card-name"><span>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}</div>
+      ${v.userhost ? html`<div class="nick-card-userhost">${v.userhost}</div>` : ""}
+      ${v.shared.length ? html`<div class="nick-card-shared">In ${v.shared.join(", ")}</div>` : ""}
+      <form class="nick-card-send">
+        <input name="text" type="text" placeholder="Message ${v.nick}" autocomplete="off">
+        <p class="nick-card-error"></p>
+      </form>
+    </div>
+  </div>`,
 };
 
 export const Template = (name, vars = {}) => escape(templates[name](vars));

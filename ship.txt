@@ -59,6 +59,7 @@ static/js/lierc/join-link.js
 static/js/lierc/logins.js
 static/js/lierc/logs.js
 static/js/lierc/networks.js
+static/js/lierc/nick-card.js
 static/js/lierc/nick-color.js
 static/js/lierc/notifier.js
 static/js/lierc/panel.js

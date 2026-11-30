@@ -2510,3 +2510,95 @@ p.note {
   box-shadow: 0 4px 16px rgba(0,0,0,0.25);
   overflow: hidden;
 }
+
+/* the nick card (nick-card.js), in a popover */
+.nick-card {
+  width: 280px;
+  max-width: calc(100vw - 12px);
+  box-sizing: border-box;
+
+  & .nick-card-band {
+    height: 56px;
+  }
+
+  /* the avatar, or the initial on the nick's colour, over the band */
+  & .nick-card-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 14px;
+    border-radius: 50%;
+    border: 4px solid var(--popup-bg);
+    overflow: hidden;
+    color: var(--white);
+    font-size: 26px;
+    font-weight: bold;
+    position: relative;
+
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  & .nick-card-body {
+    padding: 6px 16px 14px;
+  }
+
+  & .nick-card-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--popup-text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  & .nick-card-badge {
+    flex: none;
+    font-size: 11px;
+    font-weight: normal;
+    padding: 1px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--popup-border);
+    color: var(--popup-muted);
+  }
+
+  & .nick-card-userhost,
+  & .nick-card-shared {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--popup-muted);
+    overflow-wrap: anywhere;
+  }
+
+  & .nick-card-send {
+    margin-top: 12px;
+
+    & input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      font-size: 14px;
+      border: 1px solid var(--popup-border);
+      border-radius: 6px;
+      background: var(--popup-surface);
+      color: var(--popup-text);
+    }
+  }
+
+  & .nick-card-error {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--required);
+
+    &:empty {
+      display: none;
+    }
+  }
+}
