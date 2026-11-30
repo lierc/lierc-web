@@ -3,6 +3,7 @@ import { Editor } from "./editor.js";
 import { Embed } from "./embed.js";
 import { Emoji } from "./emoji.js";
 import { Format } from "./format.js";
+import { IMAGE_PROXY } from "./image-proxy.js";
 import { color_seed, string_to_color } from "./nick-color.js";
 import { referenced_msgid, summary } from "./reply.js";
 import { fill_original } from "./render.js";
@@ -851,10 +852,10 @@ export class Panel {
           image.src = link.href;
         }
         else if (this.pause_gifs) {
-          image.src = `https://noembed.com/i/still/0/600/${link.href}`;
+          image.src = `${IMAGE_PROXY}/still/0/600/${link.href}`;
         }
         else {
-          image.src = `https://noembed.com/i/0/600/${link.href}`;
+          image.src = `${IMAGE_PROXY}/0/600/${link.href}`;
         }
       }
     }
@@ -1230,10 +1231,10 @@ export class Panel {
       const img = a.querySelector("img");
 
       if (bool) {
-        img.src = `https://noembed.com/i/still/0/600/${a.href}`;
+        img.src = `${IMAGE_PROXY}/still/0/600/${a.href}`;
       }
       else {
-        img.src = `https://noembed.com/i/0/600/${a.href}`;
+        img.src = `${IMAGE_PROXY}/0/600/${a.href}`;
       }
     });
   }

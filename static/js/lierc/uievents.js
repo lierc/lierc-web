@@ -1,5 +1,6 @@
 import { Emoji } from "./emoji.js";
 import { Unformat } from "./format.js";
+import { IMAGE_PROXY } from "./image-proxy.js";
 import { privmsg_lines } from "./split.js";
 import { reply_lines } from "./reply.js";
 import { upload_image } from "./upload.js";
@@ -20,7 +21,7 @@ export const UIEvents = function(app) {
     const n = dialog.images.length;
     dialog.image = (dialog.image + step + n) % n;
     const img = dialog.el.querySelector('img.image-popup');
-    img.src = `https://noembed.com/i/${dialog.images[dialog.image]}`;
+    img.src = `${IMAGE_PROXY}/${dialog.images[dialog.image]}`;
   };
 
   document.addEventListener("keydown", (e) => {

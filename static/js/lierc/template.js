@@ -2,6 +2,8 @@
 // with html`` are escaped (the same characters Handlebars escaped) unless
 // they are already html`` results or wrapped in safe().
 
+import { IMAGE_PROXY } from "./image-proxy.js";
+
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;", "`": "&#x60;", "=": "&#x3D;" };
 
 class SafeHTML {
@@ -170,7 +172,7 @@ const templates = {
       <div class="embed-wrap-wrap">
         <div class="embed-wrap" data-embed-provider="${v.provider_name_lc}" data-embed-id="${v.id}">
           ${thumb ? html`
-          <div class="embed-thumb" style="background-image:url(//noembed.com/i/0/450/${thumb})">
+          <div class="embed-thumb" style="background-image:url(${IMAGE_PROXY}/0/450/${thumb})">
             ${v.is_video ? html`<div class="embed-play"></div>` : ""}
           </div>
           ` : ""}
@@ -278,7 +280,7 @@ const templates = {
   // the message has more than one
   image_popup: (v) => html`
     <div class="image-popup-wrap">
-      <img class="image-popup" src="https://noembed.com/i/${v.href}">
+      <img class="image-popup" src="${IMAGE_PROXY}/${v.href}">
       <button type="button" class="modal-x" data-close aria-label="Close">×</button>
       ${v.many ? html`
       <button type="button" class="image-prev" aria-label="Previous image">‹</button>
