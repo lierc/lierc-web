@@ -1434,7 +1434,7 @@ export class App {
     if (save) {
       dialog.el.addEventListener('keydown', (e) => {
         if (e.key != "Enter" || e.isComposing || e.target.nodeName != "INPUT"
-            || e.target.type == "checkbox" || e.target.type == "file")
+            || e.target.type == "file")
           return;
         e.preventDefault();
         (["Highlight", "Alias"].includes(e.target.name) ? save : reconnect).click();
@@ -2206,6 +2206,7 @@ export class App {
     wrap.innerHTML = Template(name, vars);
     const dialog = open_modal(wrap.firstElementChild, {
       class: `modal-${name.replace(/_/g, "-")}`,
+      label: name == "image_popup" ? "Image" : undefined,
       on_close: () => {
         if (this.dialog != dialog)
           return;

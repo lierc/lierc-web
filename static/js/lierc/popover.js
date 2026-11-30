@@ -131,6 +131,11 @@ export function close_popover() {
   current?.close();
 }
 
+// Whether a popover is open.
+export function popover_open() {
+  return !!current;
+}
+
 let modal = null;
 
 // Opens content centred over a dimmed page, in a native <dialog> shown
@@ -138,7 +143,8 @@ let modal = null;
 // a dialog. It closes on Escape, a click on the dimmed area, any
 // [data-close] inside it, or close(); {el, close()}. One modal at a time,
 // and opening one closes the popover. opts.class is added to the
-// <dialog>; opts.on_close runs once, however it closes.
+// <dialog>; opts.label names it when it has no .modal-head title;
+// opts.on_close runs once, however it closes.
 export function open_modal(content, opts = {}) {
   close_popover();
   close_modal();
@@ -148,6 +154,15 @@ export function open_modal(content, opts = {}) {
   if (opts.class)
     el.classList.add(opts.class);
   el.appendChild(content);
+  // its name for screen readers: the card's title, else opts.label
+  const title = content.querySelector?.(".modal-head h2");
+  if (title) {
+    title.id ||= "modal-title";
+    el.setAttribute("aria-labelledby", title.id);
+  }
+  else if (opts.label) {
+    el.setAttribute("aria-label", opts.label);
+  }
   document.body.appendChild(el);
 
   let closed = false;

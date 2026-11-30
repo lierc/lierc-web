@@ -3,6 +3,7 @@ import { Unformat } from "./format.js";
 import { privmsg_lines } from "./split.js";
 import { reply_lines } from "./reply.js";
 import { upload_image } from "./upload.js";
+import { popover_open } from "./popover.js";
 
 export const UIEvents = function(app) {
   const mac = /^Mac/.test(window.navigator.platform);
@@ -48,8 +49,9 @@ export const UIEvents = function(app) {
         el.classList.remove('open');
       });
       // Esc with nothing open to close cancels a reply: not when it closes
-      // a popup, the :emoji suggestions or the switcher (handled below)
-      if (!open.length && !app.focused?.editor.emoji.open
+      // a popup, a popover (the nick card: the browser closes it), the
+      // :emoji suggestions or the switcher (handled below)
+      if (!open.length && !popover_open() && !app.focused?.editor.emoji.open
           && !app.elem.switcher.classList.contains('open'))
         app.cancel_reply();
     }
