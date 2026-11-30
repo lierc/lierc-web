@@ -158,6 +158,10 @@ body.catppuccin-mocha {
 /* Colours and fonts that are the same in every theme. To make one follow
    the theme, move it into the theme blocks below. */
 :root {
+  /* this device's text size (text-size.js): every font size, line height
+     and text-holding height in lierc.css is multiplied by it */
+  --text-scale: 1;
+
   --white: #fff;
   --black: #000;
   --grey-333: #333;

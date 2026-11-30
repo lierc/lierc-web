@@ -69,6 +69,7 @@ static/js/lierc/reply.js
 static/js/lierc/split.js
 static/js/lierc/stream.js
 static/js/lierc/template.js
+static/js/lierc/text-size.js
 static/js/lierc/theme.js
 static/js/lierc/uievents.js
 static/js/lierc/update.js

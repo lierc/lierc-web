@@ -26,9 +26,11 @@
     <title>relaychat.party 🍆</title>
   </head>
   <body noscroll>
-    <!-- the cached theme and its theme-color, applied before the first paint (see theme.js) -->
+    <!-- the cached theme and its theme-color, and this device's text size,
+         applied before the first paint (see theme.js, text-size.js) -->
     <script>
       try { var t = localStorage.getItem("theme"); if (t && t != "default" && /^[a-z-]+$/.test(t)) document.body.classList.add(t); } catch (e) {}
+      try { var s = localStorage.getItem("text-scale"); if (["0.9", "1", "1.1", "1.2", "1.3", "1.5"].indexOf(s) != -1) document.documentElement.style.setProperty("--text-scale", s); } catch (e) {}
       var c = getComputedStyle(document.body).getPropertyValue("--sidebar-bg").trim();
       if (c) document.querySelector('meta[name="theme-color"]').setAttribute("content", c);
     </script>
