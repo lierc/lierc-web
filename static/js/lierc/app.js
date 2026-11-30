@@ -4,7 +4,6 @@ import { avatar_src } from "./avatar.js";
 import { Commands } from "./commands.js";
 import { Connection } from "./connection.js";
 import { prefill, summary } from "./reply.js";
-import { Dialog } from "./dialog.js";
 import { Emoji } from "./emoji.js";
 import { Favicon, favicon_state } from "./favicon.js";
 import { NETWORKS, network_for } from "./networks.js";
@@ -12,7 +11,7 @@ import { nick_card_vars } from "./nick-card.js";
 import { share_url } from "./join-link.js";
 import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
-import { open_popover, close_popover } from "./popover.js";
+import { open_popover, close_popover, open_modal, close_modal, modal_open } from "./popover.js";
 import { privmsg_lines } from "./split.js";
 import { Template } from "./template.js";
 import { Render } from "./render.js";
@@ -2181,14 +2180,13 @@ export class App {
     this.update_pref("sorting", order);
   }
 
+  // whether a dialog (a modal) is open
   overlayed() {
-    return this.dialog?.open;
+    return modal_open();
   }
 
   close_dialog() {
-    if (this.dialog)
-      this.dialog.close();
-    this.dialog = null;
+    close_modal();
   }
 
   open_log(panel) {
@@ -2197,19 +2195,28 @@ export class App {
     window.open(url);
   }
 
+  // Opens template name as a dialog (popover.js open_modal): {el (the
+  // <dialog>), close()}, kept as this.dialog while it's open; closing it
+  // puts the focus back in the chat input.
   new_dialog(name, vars) {
-    if (this.dialog)
-      this.dialog.close();
-
-    const dialog = new Dialog(name, vars);
     this.elem.flex_wrap.classList.remove('open');
-    dialog.append(this.elem.body);
-    const input = dialog.el.querySelector('input[type=text]')
+    const wrap = document.createElement('DIV');
+    wrap.innerHTML = Template(name, vars);
+    const dialog = open_modal(wrap.firstElementChild, {
+      class: `modal-${name.replace(/_/g, "-")}`,
+      on_close: () => {
+        if (this.dialog != dialog)
+          return;
+        this.dialog = null;
+        this.focus_input();
+      },
+    });
+    this.dialog = dialog;
+    const input = dialog.el.querySelector('input[type=text]');
     if (!this.mobile && input) {
       input.focus();
       input.select();
     }
-    this.dialog = dialog;
     return dialog;
   }
 

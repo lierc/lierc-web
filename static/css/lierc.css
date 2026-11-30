@@ -2350,18 +2350,8 @@ p.note {
 }
 
 /* the Logins dialog (app.js show_logins) */
-.dialog.logins {
-  width: 360px;
-  max-width: calc(100vw - 60px);
-
-  & h2 {
-    margin-top: 0;
-  }
-
-  & .logins-intro {
-    margin: 0 0 10px;
-    opacity: 0.75;
-  }
+.modal-card.logins {
+  width: 520px;
 
   & .logins-error {
     color: var(--red);
@@ -2428,46 +2418,46 @@ p.note {
 
 /* ===== Help ===== */
 
-.help {
-  display: none;
-  width: 350px;
-  background: var(--popup-bg);
-  color: var(--popup-text);
-  margin: 20px auto;
-  font-size: 15px;
-  padding: 20px;
-  border-radius: 2px;
+.modal-card.help {
+  width: 520px;
+
+  & code {
+    font-size: 13px;
+  }
+
+  & ul {
+    margin: 0 0 16px;
+    padding-left: 20px;
+  }
+
+  /* the shortcuts: two columns, one on a phone */
+  & .help-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+
+    @media (max-width: 800px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  & dl {
+    margin: 0 0 16px;
+  }
+
+  & h3 {
+    font-size: 14px;
+    border-bottom: 1px solid var(--popup-border);
+    margin: 0 0 8px;
+    padding-bottom: 4px;
+  }
 
   & dt {
-    margin: 0;
-    padding: 0;
     font-weight: bold;
   }
 
   & dd {
-    margin-bottom: 10px;
-  }
-
-  & dd:last-child {
-    margin-bottom: 0;
-  }
-
-  & dl {
-    float: left;
-  }
-
-  & h3 {
-    border-bottom: 1px solid var(--popup-border);
-    margin: 0;
-    margin-bottom: 10px;
-  }
-
-  & dl + dl {
-    margin-left: 30px;
-  }
-
-  & p {
-    clear: both;
+    margin: 0 0 8px;
   }
 }
 
@@ -2618,5 +2608,168 @@ dialog.modal {
 
   &::backdrop {
     background: var(--overlay-bg);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+/* A dialog's card (template.js modal): header (title, subtitle, ×), a
+   body that scrolls when the card would be taller than the screen, and
+   a footer of buttons. Only as big as its contents. */
+.modal-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 440px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  background: var(--popup-bg);
+  color: var(--popup-text);
+  border: 1px solid var(--popup-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  font-size: 14px;
+  text-align: left;
+
+  & .modal-head {
+    position: relative;
+    padding: 20px 56px 0 24px;
+
+    & h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--popup-text-strong);
+      border: none;
+    }
+  }
+
+  & .modal-sub {
+    margin: 6px 0 0;
+    color: var(--popup-muted);
+    font-size: 13px;
+  }
+
+  & .modal-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--popup-muted);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--popup-hover);
+      color: var(--popup-text-strong);
+    }
+  }
+
+  & .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 24px 20px;
+  }
+
+  & .modal-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--popup-border);
+  }
+
+  /* fields */
+  & fieldset.input-group {
+    margin: 0 0 14px;
+    padding: 0;
+    border: none;
+  }
+
+  & .input-h-group {
+    display: flex;
+    gap: 10px;
+
+    & .input-group {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  & label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--popup-label);
+  }
+
+  & select,
+  & input[type=text],
+  & input[type=number],
+  & input[type=email],
+  & input[type=password] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    font-size: 15px;
+    border: 1px solid var(--popup-border);
+    border-radius: 6px;
+    background: var(--popup-surface);
+    color: var(--popup-text);
+  }
+
+  & .required {
+    font-weight: bold;
+    color: var(--required);
+  }
+}
+
+/* footer buttons: quiet, the main action, a destructive one (left) */
+.modal-card .button {
+  padding: 9px 16px;
+  font-size: 14px;
+  border: 1px solid var(--popup-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--popup-text);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--popup-hover);
+  }
+
+  &.primary {
+    background: var(--link);
+    border-color: var(--link);
+    color: var(--panel-bg);
+    font-weight: bold;
+
+    &:hover,
+    &:focus-visible {
+      filter: brightness(1.1);
+    }
+  }
+
+  &.danger {
+    margin-right: auto;
+    color: var(--required);
+    border-color: var(--required);
   }
 }

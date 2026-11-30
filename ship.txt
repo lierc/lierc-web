@@ -47,7 +47,6 @@ static/js/lierc/channel.js
 static/js/lierc/commands.js
 static/js/lierc/completion.js
 static/js/lierc/connection.js
-static/js/lierc/dialog.js
 static/js/lierc/editor.js
 static/js/lierc/embed.js
 static/js/lierc/emoji-complete.js

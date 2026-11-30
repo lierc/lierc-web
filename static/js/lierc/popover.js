@@ -189,6 +189,9 @@ export function open_modal(content, opts = {}) {
     }
   });
 
+  // the <dialog> takes the focus, not its first button (the ×, which
+  // would show a focus ring); callers focus a field themselves
+  el.autofocus = true;
   el.showModal();
   modal = handle;
   return handle;

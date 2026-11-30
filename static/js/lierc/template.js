@@ -31,6 +31,24 @@ const html = (strings, ...values) =>
 const each = (list, fn) =>
   new SafeHTML(list ? Object.values(list).map((item) => escape(fn(item))).join("") : "");
 
+// A dialog's card (popover.js open_modal): a header with the title, an
+// optional subtitle and an × (data-close closes the modal), the body, and
+// an optional footer of buttons. v.form, {method, action}, makes the card
+// the form, so footer buttons submit it.
+const modal = (v) => {
+  const inner = html`
+    <header class="modal-head">
+      <h2>${v.title}</h2>
+      ${v.subtitle ? html`<p class="modal-sub">${v.subtitle}</p>` : ""}
+      <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    </header>
+    <div class="modal-body">${v.body}</div>
+    ${v.footer ? html`<footer class="modal-foot">${v.footer}</footer>` : ""}`;
+  return v.form
+    ? html`<form class="modal-card ${v.class}" method="${v.form.method}" action="${v.form.action ?? ""}">${inner}</form>`
+    : html`<section class="modal-card ${v.class}">${inner}</section>`;
+};
+
 const templates = {
   connection: (v) => html`
     <section class="dialog config">
@@ -183,11 +201,11 @@ const templates = {
     <li data-index="${m.index}"${m.selected ? html` class="selected"` : ""}><span class="chars">${m.chars}</span> ${m.code}</li>
   `),
 
-  logins: (v) => html`
-    <section class="dialog logins">
-      <a href="#" class="close">close</a>
-      <h2>Logins</h2>
-      <p class="logins-intro">Browsers and devices signed in to your account. Ending a login signs that browser out within a minute.</p>
+  logins: (v) => modal({
+    class: "logins",
+    title: "Logins",
+    subtitle: "Browsers and devices signed in to your account. Ending a login signs that browser out within a minute.",
+    body: html`
       <p class="logins-error"${v.error ? "" : safe(" hidden")}>${v.error || ""}</p>
       <ul class="logins-list">
         ${each(v.logins, (l) => html`
@@ -199,12 +217,12 @@ const templates = {
           ${l.current ? "" : html`<button class="end-login" type="button">Log out</button>`}
         </li>
         `)}
-      </ul>
-    </section>
-  `,
-  help: () => html`
-    <aside class="dialog help">
-      <a href="#" class="close">close</a>
+      </ul>`,
+  }),
+  help: () => modal({
+    class: "help",
+    title: "Help",
+    body: html`
       <p>Example commands:</p>
 
       <ul>
@@ -218,6 +236,7 @@ const templates = {
         <li><code>/ignores</code></li>
       </ul>
 
+      <div class="help-cols">
       <dl>
         <h3>Navigation</h3>
         <dt>Alt + [Up,Down]</dt>
@@ -248,12 +267,12 @@ const templates = {
         <dt>Shift + Down</dt>
         <dd>Next line in history</dd>
       </dl>
+      </div>
 
       <p>
         <a target="_blank" href="https://github.com/lierc/lierc-basicui/blob/master/static/js/lierc/commands.js">Help Lee add more commands?</a>
-      </p>
-    </aside>
-  `,
+      </p>`,
+  }),
 
   image_popup: (v) => html`
     <div class="image-popup-wrap">
@@ -261,27 +280,25 @@ const templates = {
     </div>
   `,
 
-  join: (v) => html`
-    <section  class="dialog join">
-      <a href="#" class="close login-toggle">close</a>
-      <h2>Join a channel</h2>
-      <form method="POST">
-        <fieldset class="input-group">
-          <label for="channel">Channel name</label>
-          <input type="text" name="channel" required>
-        </fieldset>
-        <fieldset class="input-group">
-          <label for="connection">IRC Network</label>
-          <select name="connection">
-            ${each(v.connections, (c) => html`<option value="${c.id}">${c.host}</option>`)}
-          </select>
-        </fieldset>
-        <fieldset class="submit-group">
-          <input type="submit" name="join" value="Join">
-        </fieldset>
-      </form>
-    </section>
-  `,
+  join: (v) => modal({
+    class: "join",
+    form: { method: "POST" },
+    title: "Join a channel",
+    body: html`
+      <fieldset class="input-group">
+        <label for="channel">Channel name</label>
+        <input type="text" name="channel" required>
+      </fieldset>
+      <fieldset class="input-group">
+        <label for="connection">IRC Network</label>
+        <select name="connection">
+          ${each(v.connections, (c) => html`<option value="${c.id}">${c.host}</option>`)}
+        </select>
+      </fieldset>`,
+    footer: html`
+      <button type="button" class="button" data-close>Cancel</button>
+      <button type="submit" class="button primary" name="join">Join</button>`,
+  }),
 
   // no surrounding whitespace: callers use the element as firstChild
   nav_item: (v) => html`<li data-panel-id="${v.id}"><a class="panel-name">${v.name}</a>${

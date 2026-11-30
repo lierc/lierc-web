@@ -30,12 +30,9 @@ export const UIEvents = function(app) {
       cmd: e.metaKey
     };
 
-    if (e.which == 27 && app.overlayed()) {
-      app.close_dialog();
-      return;
-    }
+    // Escape on a dialog is the dialog's own (popover.js open_modal)
     // the image popup: ←/→ step through the message's images
-    else if (app.overlayed() && (e.key == "ArrowLeft" || e.key == "ArrowRight")
+    if (app.overlayed() && (e.key == "ArrowLeft" || e.key == "ArrowRight")
              && !mods.meta && !mods.ctrl && !mods.cmd && !mods.shift
              && app.dialog.images?.length > 1) {
       e.preventDefault();
