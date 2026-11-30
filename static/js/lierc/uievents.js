@@ -328,12 +328,9 @@ export const UIEvents = function(app) {
 
   document.querySelectorAll('#nav .nav-title')
     .forEach((el) => {
+      // anywhere on the heading but its + (join, add) toggles it
       el.addEventListener('click', (e) => {
-        if (
-          e.target.classList.contains('nav-title')
-          || e.target.classList.contains('nav-title-text')
-          || e.target.classList.contains('count')
-        ) {
+        if (!e.target.closest('.join-channel, .add-connection')) {
           e.preventDefault();
           el.classList.toggle('collapsed');
         }

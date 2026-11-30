@@ -250,12 +250,17 @@ div.flex-wrap {
   letter-spacing: 0.03em;
   color: var(--sidebar-muted);
 
+  /* on a phone these are in the menu instead */
   & .join-channel,
   & .add-connection {
     margin-left: auto;
     cursor: pointer;
     font-size: calc(12px * var(--text-scale));
     color: var(--sidebar-muted);
+
+    @media (max-width: 800px) {
+      display: none;
+    }
 
     &:hover {
       color: var(--sidebar-text-strong);
