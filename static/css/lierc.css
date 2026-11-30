@@ -391,9 +391,9 @@ div.flex-wrap {
     opacity: 1;
   }
 
+  /* hover tints the row; the text keeps its colour */
   &:hover {
     background: var(--sidebar-hover);
-    color: var(--sidebar-text);
   }
 
   &.active,
