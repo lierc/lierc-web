@@ -2494,3 +2494,19 @@ p.note {
     padding: 10px;
   }
 }
+
+/* popover.js: content beside an element, in the top layer. The UA's
+   popover style centres it (inset 0, margin auto); popover.js sets left
+   and top instead. */
+.popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--popup-border);
+  border-radius: 8px;
+  background: var(--popup-bg);
+  color: var(--popup-text);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  overflow: hidden;
+}

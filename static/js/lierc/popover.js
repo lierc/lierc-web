@@ -1,0 +1,123 @@
+// Content shown beside an element, in a native popover (popover="auto"):
+// the browser closes it on a click outside it or Escape, and draws it
+// above everything else; this places it, and closes it when what the
+// anchor is in scrolls. One is open at a time. Nothing here knows what
+// the content is.
+
+let current = null;
+// the anchor whose popover a click on it just closed (light dismiss): that
+// click mustn't open it again
+let dismissed = { anchor: null, at: 0 };
+// where the last press landed, to tell that click from Escape or a click
+// elsewhere
+let pressed = null;
+globalThis.document?.addEventListener("pointerdown", (e) => { pressed = e.target; }, true);
+
+// Where content of size goes beside anchor (a DOMRect) in viewport: to the
+// right, top-aligned; else to the left; else below; then moved to stay
+// gap inside the viewport.
+export function place(anchor, size, viewport, gap = 6) {
+  let left, top;
+  if (anchor.right + gap + size.width <= viewport.width - gap) {
+    left = anchor.right + gap;
+    top = anchor.top;
+  }
+  else if (anchor.left - gap - size.width >= gap) {
+    left = anchor.left - gap - size.width;
+    top = anchor.top;
+  }
+  else {
+    left = anchor.left;
+    top = anchor.bottom + gap;
+  }
+  left = Math.max(gap, Math.min(left, viewport.width - gap - size.width));
+  top = Math.max(gap, Math.min(top, viewport.height - gap - size.height));
+  return { left, top };
+}
+
+// Opens content beside anchor; {el, close()}, or null when the click that
+// just closed anchor's own popover is what asked (so a second click on
+// the same thing closes it). opts.class is added to the popover;
+// opts.on_close runs once, however it closes.
+export function open_popover(anchor, content, opts = {}) {
+  if (dismissed.anchor == anchor && Date.now() - dismissed.at < 300) {
+    dismissed = { anchor: null, at: 0 };
+    return null;
+  }
+  close_popover();
+
+  const el = document.createElement("DIV");
+  el.setAttribute("popover", "auto");
+  el.classList.add("popover");
+  if (opts.class)
+    el.classList.add(opts.class);
+  el.appendChild(content);
+  document.body.appendChild(el);
+
+  const position = () => {
+    const { left, top } = place(anchor.getBoundingClientRect(),
+      { width: el.offsetWidth, height: el.offsetHeight },
+      { width: window.innerWidth, height: window.innerHeight });
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+  };
+
+  // a scroll of anything holding the anchor (scroll doesn't bubble, so
+  // it's caught on the way down)
+  const on_scroll = (e) => {
+    if (e.target == document || e.target.contains?.(anchor))
+      handle.close();
+  };
+
+  let closed = false;
+  const finish = (light) => {
+    if (closed)
+      return;
+    closed = true;
+    if (light && pressed && anchor.contains(pressed))
+      dismissed = { anchor, at: Date.now() };
+    window.removeEventListener("resize", position);
+    document.removeEventListener("scroll", on_scroll, true);
+    if (current == handle)
+      current = null;
+    opts.on_close?.();
+  };
+
+  const handle = {
+    el,
+    close() {
+      if (closed)
+        return;
+      closed_by_us = true;
+      if (el.matches(":popover-open"))
+        el.hidePopover();
+      finish(false);
+      el.remove();
+    },
+  };
+
+  // the browser's own closing (a click outside, Escape): beforetoggle
+  // comes at once, before the click that caused it, so that click sees it
+  // closed; toggle comes later, once it's hidden
+  let closed_by_us = false;
+  el.addEventListener("beforetoggle", (e) => {
+    if (e.newState == "closed" && !closed_by_us)
+      finish(true);
+  });
+  el.addEventListener("toggle", (e) => {
+    if (e.newState == "closed")
+      el.remove();
+  });
+
+  el.showPopover();
+  position();
+  window.addEventListener("resize", position);
+  document.addEventListener("scroll", on_scroll, true);
+  current = handle;
+  return handle;
+}
+
+// Closes the open popover, if there is one.
+export function close_popover() {
+  current?.close();
+}
