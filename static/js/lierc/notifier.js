@@ -1,49 +1,61 @@
-class WebPush {
+// Push notifications for this browser. state is "checking" (finding out
+// whether push works here), "unsupported" (no service worker, push or
+// notifications here, or none set up on the server), "blocked"
+// (notifications denied in the browser's settings), "off" or "on"; each
+// change is a "change" event (the Settings dialog follows it).
+class WebPush extends EventTarget {
   #app;
 
   constructor(app) {
+    super();
     this.#app = app;
-
-    this.subscribed = false;
+    this.state = "checking";
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/service-worker.js")
-        .then(() => {
-          this.setup();
+        .then(() => this.setup())
+        .catch((e) => {
+          console.log("Service worker not registered", e);
+          this.set_state("unsupported");
         });
     }
     else {
-      this.hide();
+      // after the constructor, so a listener added now sees the change
+      queueMicrotask(() => this.set_state("unsupported"));
     }
   }
 
-  hide() {
-    document.getElementById("web-notify").classList.add("broken");
+  get subscribed() {
+    return this.state == "on";
+  }
+
+  set_state(state) {
+    if (state == this.state)
+      return;
+    this.state = state;
+    this.dispatchEvent(new Event("change"));
   }
 
   async setup() {
-    if (!('showNotification' in ServiceWorkerRegistration.prototype)) {
-      this.hide();
-      console.log("Notifications not supported.");
+    if (!('showNotification' in ServiceWorkerRegistration.prototype)
+        || !('PushManager' in window)) {
+      console.log("Push notifications not supported.");
+      this.set_state("unsupported");
       return;
     }
 
     if (Notification.permission === 'denied') {
       console.log("User blocked notifications.");
-      return;
-    }
-
-    if (!('PushManager' in window)) {
-      this.hide();
-      console.log("Push notifications not supported.");
+      this.set_state("blocked");
       return;
     }
 
     const serviceWorkerRegistration = await navigator.serviceWorker.ready;
     const subscription = await serviceWorkerRegistration.pushManager.getSubscription();
-    if (subscription) {
+    if (subscription)
       this.set_enabled(true, subscription);
-    }
+    else
+      this.set_state("off");
   }
 
   async unsubscribe() {
@@ -81,7 +93,7 @@ class WebPush {
       // the API's VAPID_PUBLIC isn't set, so there's nothing to subscribe with
       console.log("Push notifications aren't configured on the server");
       alert("Push notifications aren't set up on this server.");
-      this.hide();
+      this.set_state("unsupported");
       return;
     }
     const vapid = base64url.decode(key);
@@ -96,26 +108,19 @@ class WebPush {
     catch (e) {
       if (Notification.permission === 'denied') {
         console.log("Notifier permission denied");
+        this.set_state("blocked");
       }
       else {
         console.log("Unable to subscribe", e);
+        this.set_enabled(false);
       }
-      this.set_enabled(false);
     }
   }
 
   set_enabled(bool, sub) {
-    this.subscribed = bool;
-
-    if (bool) {
-      if (sub) {
-        this.save(sub);
-      }
-      document.getElementById("web-notify").classList.add("enabled");
-    }
-    else {
-      document.getElementById("web-notify").classList.remove("enabled");
-    }
+    if (bool && sub)
+      this.save(sub);
+    this.set_state(bool ? "on" : "off");
   }
 
   // Sends the subscription to the API, as the browser's toJSON() gives it
