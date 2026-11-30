@@ -2602,3 +2602,21 @@ p.note {
     }
   }
 }
+
+/* popover.js open_modal: centred over a dimmed page. The <dialog> is only
+   a frame; its content (a .modal-card, or the image viewer) fills it,
+   so a click on the <dialog> itself is on the dimmed area. */
+dialog.modal {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--popup-text);
+  color-scheme: var(--color-scheme);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: visible;
+
+  &::backdrop {
+    background: var(--overlay-bg);
+  }
+}

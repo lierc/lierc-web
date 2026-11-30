@@ -130,3 +130,76 @@ export function open_popover(anchor, content, opts = {}) {
 export function close_popover() {
   current?.close();
 }
+
+let modal = null;
+
+// Opens content centred over a dimmed page, in a native <dialog> shown
+// with showModal(): the page behind is inert and screen readers announce
+// a dialog. It closes on Escape, a click on the dimmed area, any
+// [data-close] inside it, or close(); {el, close()}. One modal at a time,
+// and opening one closes the popover. opts.class is added to the
+// <dialog>; opts.on_close runs once, however it closes.
+export function open_modal(content, opts = {}) {
+  close_popover();
+  close_modal();
+
+  const el = document.createElement("DIALOG");
+  el.classList.add("modal");
+  if (opts.class)
+    el.classList.add(opts.class);
+  el.appendChild(content);
+  document.body.appendChild(el);
+
+  let closed = false;
+  const handle = {
+    el,
+    close() {
+      if (closed)
+        return;
+      closed = true;
+      if (el.open)
+        el.close();
+      el.remove();
+      if (modal == handle)
+        modal = null;
+      opts.on_close?.();
+    },
+  };
+
+  // Escape: ours to close, so on_close runs and it's removed
+  el.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    handle.close();
+  });
+  // the content fills the <dialog>'s box, so a press and click that both
+  // land on the <dialog> itself are on the dimmed area (a drag out of the
+  // content, selecting text, doesn't count)
+  let pressed_on_backdrop = false;
+  el.addEventListener("pointerdown", (e) => {
+    pressed_on_backdrop = e.target == el;
+  });
+  el.addEventListener("click", (e) => {
+    if (e.target == el && pressed_on_backdrop) {
+      handle.close();
+      return;
+    }
+    if (e.target.closest("[data-close]")) {
+      e.preventDefault();
+      handle.close();
+    }
+  });
+
+  el.showModal();
+  modal = handle;
+  return handle;
+}
+
+// Closes the open modal, if there is one.
+export function close_modal() {
+  modal?.close();
+}
+
+// Whether a modal is open.
+export function modal_open() {
+  return !!modal;
+}
