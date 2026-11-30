@@ -18,7 +18,7 @@ body {
   margin: 0;
   padding: 0;
   text-rendering: optimizeLegibility;
-  font-size: calc(15px * var(--text-scale));
+  font-size: calc(16px * var(--text-scale));
   overflow-x: hidden;
   -webkit-text-size-adjust: none;
   -moz-text-size-adjust: none;
@@ -245,7 +245,7 @@ div.flex-wrap {
   padding: 0 calc(var(--nav-edge) + 8px) 0 calc(var(--nav-edge) + var(--nav-pad));
   font-size: calc(12px * var(--text-scale));
   line-height: calc(16px * var(--text-scale));
-  font-weight: 600;
+  font-weight: normal;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--sidebar-muted);
@@ -323,7 +323,7 @@ div.flex-wrap {
   border-radius: 6px;
   cursor: pointer;
   list-style: none;
-  font-size: calc(15px * var(--text-scale));
+  font-size: calc(16px * var(--text-scale));
   line-height: calc(20px * var(--text-scale));
   color: var(--sidebar-link);
 
@@ -356,7 +356,8 @@ div.flex-wrap {
   }
 
   & .nav-icon.channel::before { content: "#"; }
-  /* private chats: no glyph; the empty slot keeps nicks in line with channel names */
+  /* private chats: no icon, so nicks start where the icons do */
+  & .nav-icon.private { display: none; }
   & .nav-icon.status::before { content: "\f1e6"; }
   & .nav-icon.highlights::before { content: "\f005"; }
 
@@ -452,12 +453,6 @@ div.flex-wrap {
   }
 }
 
-#logs a::before {
-  content: "\f0f6";
-  font-family: var(--fa-family-classic);
-  padding-right: 5px;
-}
-
 /* the menu under the header's chevron */
 #global-controls {
   display: none;
@@ -501,15 +496,11 @@ div.flex-wrap {
     display: block;
     margin: 0;
     padding: 8px 20px;
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
     box-sizing: border-box;
     cursor: pointer;
     list-style: none;
     text-align: left;
-  }
-
-  & li.link {
-    padding: 0;
   }
 
   & li.select {
@@ -518,19 +509,14 @@ div.flex-wrap {
 
   & li.select select {
     width: 100%;
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
     box-sizing: border-box;
     font-family: var(--font-ui);
   }
 
   & li.select option {
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
     font-family: var(--font-ui);
-  }
-
-  & li.link a {
-    padding: 8px 20px;
-    display: block;
   }
 
   & li:hover a {
@@ -558,7 +544,7 @@ div.flex-wrap {
   display: block;
   overflow: hidden;
   outline: none;
-  font-size: calc(15px * var(--text-scale));
+  font-size: calc(16px * var(--text-scale));
   border: 1px solid var(--border);
   padding: 5px;
   margin: 0;
@@ -579,8 +565,8 @@ div.flex-wrap {
 
 #panel-name {
   display: none;
-  font-size: calc(15px * var(--text-scale));
-  line-height: calc(15px * var(--text-scale));
+  font-size: calc(16px * var(--text-scale));
+  line-height: calc(16px * var(--text-scale));
   font-weight: bold;
   margin: 0;
   padding: 8px 0px 8px 15px;
@@ -602,8 +588,8 @@ div.header-right {
   flex-shrink: 0;
   box-sizing: border-box;
   background: var(--sidebar-bg);
-  font-size: calc(15px * var(--text-scale));
-  line-height: calc(15px * var(--text-scale));
+  font-size: calc(16px * var(--text-scale));
+  line-height: calc(16px * var(--text-scale));
   color: var(--sidebar-muted);
   position: relative;
   cursor: pointer;
@@ -611,8 +597,8 @@ div.header-right {
   & h1 {
     margin: 0;
     padding: 8px 0 8px 10px;
-    font-size: calc(15px * var(--text-scale));
-    line-height: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
+    line-height: calc(16px * var(--text-scale));
     color: var(--sidebar-text-strong);
     font-weight: bold;
     -webkit-user-select: none;
@@ -651,7 +637,7 @@ header:hover #global-controls-toggle {
    (--update-green), so it reads at 3:1 or better on every theme */
 #update-available {
   color: var(--update-green, #3fb950);
-  font-size: calc(15px * var(--text-scale));
+  font-size: calc(16px * var(--text-scale));
 
   /* clear of the unread star, which sits just past the title's right edge */
   @media (max-width: 800px) {
@@ -702,8 +688,8 @@ header:hover #global-controls-toggle {
     background: var(--reconnect-bg);
     color: var(--reconnect-text);
     padding: 8px 10px;
-    font-size: calc(15px * var(--text-scale));
-    line-height: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
+    line-height: calc(16px * var(--text-scale));
     box-sizing: border-box;
     z-index: 99;
   }
@@ -715,7 +701,7 @@ header:hover #global-controls-toggle {
   overflow-x: hidden;
   margin: 0;
   white-space: pre;
-  min-height: calc(15px * var(--text-scale));
+  min-height: calc(16px * var(--text-scale));
   display: flex;
   box-shadow: 0 0px 6px rgba(0,0,0,0.2);
   background: var(--topic-bg);
@@ -727,8 +713,8 @@ header:hover #global-controls-toggle {
   & p {
     margin: 0;
     padding: 0;
-    line-height: calc(15px * var(--text-scale));
-    font-size: calc(15px * var(--text-scale));
+    line-height: calc(16px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
   }
 }
 
@@ -1001,7 +987,7 @@ ul.channel-controls li a:hover {
     white-space: pre-wrap;
     color: var(--info-text);
     font-family: var(--font-mono);
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
   }
 
   & li.chat.info:hover {
@@ -1592,7 +1578,7 @@ li.event time,
 
   & p,
   & h2 {
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
     margin: 5px 15px;
   }
 
@@ -1679,8 +1665,8 @@ li.reply:has(> .reply-original:not([hidden])) {
   top: calc(2px + var(--controls-shift, 0px));
   right: 42px;
   padding: 2px;
-  font-size: calc(15px * var(--text-scale));
-  line-height: calc(15px * var(--text-scale));
+  font-size: calc(16px * var(--text-scale));
+  line-height: calc(16px * var(--text-scale));
   /* the row's tint (--row-bg, often translucent) over the solid panel
      colour, so the button matches its message but hides the text under it */
   background:
@@ -1873,8 +1859,8 @@ ol.no-reply li.message .message-reply {
   display: block;
   overflow: hidden;
   outline: none;
-  font-size: calc(15px * var(--text-scale));
-  line-height: calc(15px * var(--text-scale));
+  font-size: calc(16px * var(--text-scale));
+  line-height: calc(16px * var(--text-scale));
   min-height: calc(19px * var(--text-scale));
   background: transparent;
   border: 0;
@@ -2021,7 +2007,7 @@ ol.no-reply li.message .message-reply {
   }
 
   & input {
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
   }
 
   & input[type=submit] {
@@ -2118,7 +2104,7 @@ ol.no-reply li.message .message-reply {
     display: block;
     flex: 1 1 auto;
     min-width: 0;
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
     box-sizing: border-box;
     padding: 5px;
     border: 1px solid var(--popup-border);
@@ -2603,7 +2589,7 @@ dialog.modal {
     width: 100%;
     box-sizing: border-box;
     padding: 9px 10px;
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
     border: 1px solid var(--popup-border);
     border-radius: 6px;
     background: var(--popup-surface);
@@ -2746,7 +2732,7 @@ dialog.modal {
     margin: 0;
     padding: 10px 0;
     border-bottom: 1px solid var(--popup-border);
-    font-size: calc(15px * var(--text-scale));
+    font-size: calc(16px * var(--text-scale));
     font-weight: normal;
     text-transform: none;
     letter-spacing: 0;
