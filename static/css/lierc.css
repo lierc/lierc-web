@@ -18,7 +18,7 @@ body {
   margin: 0;
   padding: 0;
   text-rendering: optimizeLegibility;
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
   overflow-x: hidden;
   -webkit-text-size-adjust: none;
   -moz-text-size-adjust: none;
@@ -30,6 +30,12 @@ body {
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
   }
+}
+
+/* form controls don't inherit the page's font size: the browser's own
+   (13.333px), scaled with the rest; any rule of ours that sizes one wins */
+button, input, select, textarea {
+  font-size: calc(13.333px * var(--text-scale));
 }
 
 /* emoji fonts go before Font Awesome, which also has glyphs for a few
@@ -170,8 +176,8 @@ div.flex-wrap {
 .nav li[data-panel-id=highlights] {
   padding: 6px 0 6px 9px;
   margin: 0;
-  font-size: 15px;
-  line-height: 15px;
+  font-size: calc(15px * var(--text-scale));
+  line-height: calc(15px * var(--text-scale));
   font-weight: normal;
   cursor: pointer;
 
@@ -195,8 +201,8 @@ div.flex-wrap {
     content: "\f006";
     font-family: var(--fa-family-classic);
     color: var(--sidebar-muted);
-    font-size: 12px;
-    line-height: 12px;
+    font-size: calc(12px * var(--text-scale));
+    line-height: calc(12px * var(--text-scale));
     font-weight: normal;
     margin-left: 6px;
   }
@@ -262,7 +268,7 @@ div.flex-wrap {
 }
 
 .nav-title .count {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale));
 }
 
 .count::before {
@@ -299,8 +305,8 @@ div.flex-wrap {
     content: "\f1e6";
     font-family: var(--fa-family-classic);
     color: var(--sidebar-muted);
-    font-size: 12px;
-    line-height: 12px;
+    font-size: calc(12px * var(--text-scale));
+    line-height: calc(12px * var(--text-scale));
     margin-left: 6px;
   }
 }
@@ -308,7 +314,7 @@ div.flex-wrap {
 .nav-title {
   padding: 0 10px 0 5px;
   margin: 15px 0 5px 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
   color: var(--sidebar-link);
   font-weight: normal;
 }
@@ -330,8 +336,8 @@ div.flex-wrap {
   cursor: pointer;
   padding: 5px 0px 5px 5px;
   color: var(--sidebar-text);
-  font-size: 15px;
-  line-height: 15px;
+  font-size: calc(15px * var(--text-scale));
+  line-height: calc(15px * var(--text-scale));
   list-style: none;
 
   @media (max-width: 800px) {
@@ -342,8 +348,8 @@ div.flex-wrap {
     display: block;
     float: right;
     margin-right: 10px;
-    font-size: 15px;
-    height: 15px;
+    font-size: calc(15px * var(--text-scale));
+    height: calc(15px * var(--text-scale));
     opacity: 0;
     color: var(--sidebar-link);
 
@@ -383,8 +389,8 @@ div.flex-wrap {
   &::before {
     content: '';
     font-family: var(--fa-family-classic);
-    font-size: 12px;
-    line-height: 12px;
+    font-size: calc(12px * var(--text-scale));
+    line-height: calc(12px * var(--text-scale));
     width: 14px;
     text-align: center;
     display: inline-block;
@@ -430,7 +436,7 @@ div.flex-wrap {
   float: right;
   margin-top: 6px;
   color: var(--sidebar-link);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
 
   @media (max-width: 800px) {
     display: none;
@@ -487,8 +493,8 @@ div.flex-wrap {
   }
 
   & sup {
-    font-size: 9px;
-    line-height: 0px;
+    font-size: calc(9px * var(--text-scale));
+    line-height: calc(0px * var(--text-scale));
   }
 
   & li:hover {
@@ -508,7 +514,7 @@ div.flex-wrap {
     display: block;
     margin: 0;
     padding: 8px 20px;
-    font-size: 15px;
+    font-size: calc(15px * var(--text-scale));
     box-sizing: border-box;
     cursor: pointer;
     list-style: none;
@@ -525,13 +531,13 @@ div.flex-wrap {
 
   & li.select select {
     width: 100%;
-    font-size: 15px;
+    font-size: calc(15px * var(--text-scale));
     box-sizing: border-box;
     font-family: var(--font-ui);
   }
 
   & li.select option {
-    font-size: 15px;
+    font-size: calc(15px * var(--text-scale));
     font-family: var(--font-ui);
   }
 
@@ -565,7 +571,7 @@ div.flex-wrap {
   display: block;
   overflow: hidden;
   outline: none;
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
   border: 1px solid var(--border);
   padding: 5px;
   margin: 0;
@@ -586,8 +592,8 @@ div.flex-wrap {
 
 #panel-name {
   display: none;
-  font-size: 15px;
-  line-height: 15px;
+  font-size: calc(15px * var(--text-scale));
+  line-height: calc(15px * var(--text-scale));
   font-weight: bold;
   margin: 0;
   padding: 8px 0px 8px 15px;
@@ -609,8 +615,8 @@ div.header-right {
   flex-shrink: 0;
   box-sizing: border-box;
   background: var(--sidebar-bg);
-  font-size: 15px;
-  line-height: 15px;
+  font-size: calc(15px * var(--text-scale));
+  line-height: calc(15px * var(--text-scale));
   color: var(--sidebar-muted);
   position: relative;
   cursor: pointer;
@@ -618,8 +624,8 @@ div.header-right {
   & h1 {
     margin: 0;
     padding: 8px 0 8px 10px;
-    font-size: 15px;
-    line-height: 15px;
+    font-size: calc(15px * var(--text-scale));
+    line-height: calc(15px * var(--text-scale));
     color: var(--sidebar-text-strong);
     font-weight: bold;
     -webkit-user-select: none;
@@ -658,7 +664,7 @@ header:hover #global-controls-toggle {
    (--update-green), so it reads at 3:1 or better on every theme */
 #update-available {
   color: var(--update-green, #3fb950);
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
 
   /* clear of the unread star, which sits just past the title's right edge */
   @media (max-width: 800px) {
@@ -684,8 +690,8 @@ header:hover #global-controls-toggle {
   @media (max-width: 800px) {
     opacity: 1;
     font-family: var(--fa-family-classic);
-    font-size: 12px;
-    line-height: 12px;
+    font-size: calc(12px * var(--text-scale));
+    line-height: calc(12px * var(--text-scale));
     width: 16px;
     display: inline-block;
     text-align: center;
@@ -709,8 +715,8 @@ header:hover #global-controls-toggle {
     background: var(--reconnect-bg);
     color: var(--reconnect-text);
     padding: 8px 10px;
-    font-size: 15px;
-    line-height: 15px;
+    font-size: calc(15px * var(--text-scale));
+    line-height: calc(15px * var(--text-scale));
     box-sizing: border-box;
     z-index: 99;
   }
@@ -722,7 +728,7 @@ header:hover #global-controls-toggle {
   overflow-x: hidden;
   margin: 0;
   white-space: pre;
-  min-height: 15px;
+  min-height: calc(15px * var(--text-scale));
   display: flex;
   box-shadow: 0 0px 6px rgba(0,0,0,0.2);
   background: var(--topic-bg);
@@ -734,8 +740,8 @@ header:hover #global-controls-toggle {
   & p {
     margin: 0;
     padding: 0;
-    line-height: 15px;
-    font-size: 15px;
+    line-height: calc(15px * var(--text-scale));
+    font-size: calc(15px * var(--text-scale));
   }
 }
 
@@ -768,7 +774,7 @@ body:is([data-panel-type=channel], [data-panel-type=private]) {
   right: 0px;
   padding: 6px 15px;
   color: var(--nicks-toggle-icon);
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale));
   cursor: pointer;
 
   &:hover {
@@ -895,7 +901,7 @@ ul.channel-controls li a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: calc(11px * var(--text-scale));
     font-weight: 600;
     line-height: 1;
     color: #fff;
@@ -928,7 +934,7 @@ ul.channel-controls li a:hover {
     content: attr(data-count);
     display: block;
     padding: 8px 15px 10px;
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
     color: var(--meta-text);
     opacity: 0.6;
   }
@@ -1008,7 +1014,7 @@ ul.channel-controls li a:hover {
     white-space: pre-wrap;
     color: var(--info-text);
     font-family: var(--font-mono);
-    font-size: 15px;
+    font-size: calc(15px * var(--text-scale));
   }
 
   & li.chat.info:hover {
@@ -1101,14 +1107,14 @@ ul.channel-controls li a:hover {
   & .date-separator {
     text-align: center;
     position: relative;
-    height: 16px;
+    height: calc(16px * var(--text-scale));
 
     & .date-wrap {
       position: absolute;
       top: 0px;
       width: 100%;
-      height: 16px;
-      line-height: 0px;
+      height: calc(16px * var(--text-scale));
+      line-height: calc(0px * var(--text-scale));
       z-index: 9;
       text-align: center;
     }
@@ -1116,9 +1122,9 @@ ul.channel-controls li a:hover {
     & time {
       font-weight: bold;
       color: var(--date-text);
-      font-size: 12px;
-      height: 12px;
-      line-height: 12px;
+      font-size: calc(12px * var(--text-scale));
+      height: calc(12px * var(--text-scale));
+      line-height: calc(12px * var(--text-scale));
       text-align: center;
       display: inline-block;
       background: var(--panel-bg);
@@ -1171,8 +1177,8 @@ ul.channel-controls li a:hover {
       right: 0px;
       background: var(--panel-bg);
       color: var(--last-read);
-      font-size: 10px;
-      line-height: 10px;
+      font-size: calc(10px * var(--text-scale));
+      line-height: calc(10px * var(--text-scale));
       font-style: italic;
       font-weight: bold;
     }
@@ -1194,7 +1200,7 @@ ul.channel-controls li a:hover {
       right: 0px;
       background: var(--panel-bg);
       color: var(--lastlog);
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       font-style: italic;
       font-weight: bold;
     }
@@ -1204,8 +1210,8 @@ ul.channel-controls li a:hover {
   & li.message time {
     color: var(--grey-999);
     margin-left: 5px;
-    font-size: 11px;
-    line-height: 11px;
+    font-size: calc(11px * var(--text-scale));
+    line-height: calc(11px * var(--text-scale));
     padding-top: 5px;
     font-style: normal;
   }
@@ -1338,8 +1344,8 @@ li.message.monospace.consecutive .message-nick {
   gap: 4px;
   min-width: 0;
   padding-left: 22px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: calc(12px * var(--text-scale));
+  line-height: calc(16px * var(--text-scale));
   color: var(--date-text);
   white-space: nowrap;
 
@@ -1414,8 +1420,8 @@ li.flash {
   position: relative;
   margin: 4px 5px 0;
   padding-left: 22px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: calc(12px * var(--text-scale));
+  line-height: calc(16px * var(--text-scale));
   color: var(--date-text);
   white-space: nowrap;
 
@@ -1491,15 +1497,15 @@ li.event time,
 }
 
 .emoji-wrap {
-  line-height: 0px;
+  line-height: calc(0px * var(--text-scale));
   overflow: hidden;
 }
 
 .emoji-large {
-  font-size: 48px;
-  line-height: 64px;
+  font-size: calc(48px * var(--text-scale));
+  line-height: calc(64px * var(--text-scale));
   display: inline-block;
-  height: 64px;
+  height: calc(64px * var(--text-scale));
   overflow: hidden;
 }
 
@@ -1513,7 +1519,7 @@ li.event time,
 
 .image-wrap {
   display: block;
-  line-height: 0px;
+  line-height: calc(0px * var(--text-scale));
   max-width: 100%;
 
   &.hidden {
@@ -1599,18 +1605,18 @@ li.event time,
 
   & p,
   & h2 {
-    font-size: 15px;
+    font-size: calc(15px * var(--text-scale));
     margin: 5px 15px;
   }
 
   & h2 {
-    font-size: 14px;
+    font-size: calc(14px * var(--text-scale));
     line-height: 1.3;
     margin-top: 10px;
   }
 
   & p.description {
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
     line-height: 1.45;
   }
 
@@ -1655,7 +1661,7 @@ li.event time,
 
 p.embed-source {
   color: var(--grey-999);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   margin-bottom: 5px;
 }
 
@@ -1686,8 +1692,8 @@ li.reply:has(> .reply-original:not([hidden])) {
   top: calc(2px + var(--controls-shift, 0px));
   right: 42px;
   padding: 2px;
-  font-size: 15px;
-  line-height: 15px;
+  font-size: calc(15px * var(--text-scale));
+  line-height: calc(15px * var(--text-scale));
   /* the row's tint (--row-bg, often translucent) over the solid panel
      colour, so the button matches its message but hides the text under it */
   background:
@@ -1775,7 +1781,7 @@ ol.no-reply li.message .message-reply {
     border-radius: 10px;
     color: inherit;
     font-family: inherit;
-    line-height: 16px;
+    line-height: calc(16px * var(--text-scale));
     cursor: pointer;
 
     &:hover {
@@ -1795,12 +1801,12 @@ ol.no-reply li.message .message-reply {
   }
 
   & .reaction-emoji {
-    font-size: 16px;
-    line-height: 16px;
+    font-size: calc(16px * var(--text-scale));
+    line-height: calc(16px * var(--text-scale));
   }
 
   & .reaction-count {
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
     font-weight: bold;
     color: var(--reaction-count);
   }
@@ -1871,7 +1877,7 @@ ol.no-reply li.message .message-reply {
   padding-top: 0;
   margin: 0;
   width: 100%;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   height: 1em;
   color: var(--typing-text);
 }
@@ -1880,9 +1886,9 @@ ol.no-reply li.message .message-reply {
   display: block;
   overflow: hidden;
   outline: none;
-  font-size: 15px;
-  line-height: 15px;
-  min-height: 19px;
+  font-size: calc(15px * var(--text-scale));
+  line-height: calc(15px * var(--text-scale));
+  min-height: calc(19px * var(--text-scale));
   background: transparent;
   border: 0;
   padding: 6px;
@@ -1954,10 +1960,10 @@ ol.no-reply li.message .message-reply {
     display: inline-block;
     filter: grayscale(100%);
     font-family: var(--fa-family-classic);
-    font-size: 16px;
+    font-size: calc(16px * var(--text-scale));
     color: var(--button-icon);
-    height: 16px;
-    line-height: 16px;
+    height: calc(16px * var(--text-scale));
+    line-height: calc(16px * var(--text-scale));
     padding: 7px 5px 8px 5px;
     cursor: pointer;
   }
@@ -1972,9 +1978,9 @@ ol.no-reply li.message .message-reply {
     display: inline-block;
     filter: grayscale(100%);
     font-family: var(--fa-family-classic);
-    font-size: 16px;
-    height: 16px;
-    line-height: 16px;
+    font-size: calc(16px * var(--text-scale));
+    height: calc(16px * var(--text-scale));
+    line-height: calc(16px * var(--text-scale));
     padding: 7px 5px 8px 5px;
     cursor: pointer;
   }
@@ -2005,7 +2011,7 @@ ol.no-reply li.message .message-reply {
   }
 
   & h3 {
-    font-size: 16px;
+    font-size: calc(16px * var(--text-scale));
     margin: 3px 0;
   }
 }
@@ -2028,7 +2034,7 @@ ol.no-reply li.message .message-reply {
   }
 
   & input {
-    font-size: 15px;
+    font-size: calc(15px * var(--text-scale));
   }
 
   & input[type=submit] {
@@ -2084,10 +2090,10 @@ ol.no-reply li.message .message-reply {
     padding: 2px;
     overflow: hidden;
     box-sizing: border-box;
-    width: 28px;
-    height: 28px;
-    font-size: 18px;
-    line-height: 24px;
+    width: calc(28px * var(--text-scale));
+    height: calc(28px * var(--text-scale));
+    font-size: calc(18px * var(--text-scale));
+    line-height: calc(24px * var(--text-scale));
     text-align: center;
     display: inline-block;
     cursor: pointer;
@@ -2125,7 +2131,7 @@ ol.no-reply li.message .message-reply {
     display: block;
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--text-scale));
     box-sizing: border-box;
     padding: 5px;
     border: 1px solid var(--popup-border);
@@ -2137,8 +2143,8 @@ ol.no-reply li.message .message-reply {
   padding: 0 6px;
   border: 1px solid var(--popup-border);
   background: var(--popup-surface);
-  font-size: 16px;
-  line-height: 20px;
+  font-size: calc(16px * var(--text-scale));
+  line-height: calc(20px * var(--text-scale));
   cursor: pointer;
 }
 
@@ -2151,8 +2157,8 @@ ol.no-reply li.message .message-reply {
     padding: 4px 0;
     border: none;
     background: none;
-    font-size: 16px;
-    line-height: 20px;
+    font-size: calc(16px * var(--text-scale));
+    line-height: calc(20px * var(--text-scale));
     cursor: pointer;
 
     &:hover {
@@ -2178,7 +2184,7 @@ ol.no-reply li.message .message-reply {
   padding: 6px 2px 2px;
   background: var(--popup-surface);
   color: var(--popup-muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale));
   font-weight: normal;
 }
 
@@ -2219,7 +2225,7 @@ dialog.modal.modal-image-popup {
     border-radius: 50%;
     background: rgba(0,0,0,0.5);
     color: #fff;
-    font-size: 28px;
+    font-size: calc(28px * var(--text-scale));
     line-height: 1;
     cursor: pointer;
 
@@ -2238,7 +2244,7 @@ dialog.modal.modal-image-popup {
   & .image-next {
     top: 50%;
     transform: translateY(-50%);
-    font-size: 34px;
+    font-size: calc(34px * var(--text-scale));
   }
 
   & .image-prev {
@@ -2251,7 +2257,7 @@ dialog.modal.modal-image-popup {
 }
 
 p.note {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale));
   margin: 0;
   padding: 0;
   text-align: right;
@@ -2292,14 +2298,14 @@ p.note {
   }
 
   & .login-meta {
-    font-size: 11px;
+    font-size: calc(11px * var(--text-scale));
     opacity: 0.7;
     overflow-wrap: anywhere;
   }
 
   & .this-browser {
     font-weight: normal;
-    font-size: 11px;
+    font-size: calc(11px * var(--text-scale));
     border: 1px solid currentColor;
     border-radius: 3px;
     padding: 0 4px;
@@ -2329,7 +2335,7 @@ p.note {
   width: 520px;
 
   & code {
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
   }
 
   & ul {
@@ -2353,7 +2359,7 @@ p.note {
   }
 
   & h3 {
-    font-size: 14px;
+    font-size: calc(14px * var(--text-scale));
     border-bottom: 1px solid var(--popup-border);
     margin: 0 0 8px;
     padding-bottom: 4px;
@@ -2406,7 +2412,7 @@ p.note {
     border: 4px solid var(--popup-bg);
     overflow: hidden;
     color: var(--white);
-    font-size: 26px;
+    font-size: calc(26px * var(--text-scale));
     font-weight: bold;
     position: relative;
 
@@ -2426,7 +2432,7 @@ p.note {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 20px;
+    font-size: calc(20px * var(--text-scale));
     font-weight: bold;
     color: var(--popup-text-strong);
     overflow-wrap: anywhere;
@@ -2434,7 +2440,7 @@ p.note {
 
   & .nick-card-badge {
     flex: none;
-    font-size: 11px;
+    font-size: calc(11px * var(--text-scale));
     font-weight: normal;
     padding: 1px 6px;
     border-radius: 8px;
@@ -2445,7 +2451,7 @@ p.note {
   & .nick-card-userhost,
   & .nick-card-shared {
     margin-top: 4px;
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
     color: var(--popup-muted);
     overflow-wrap: anywhere;
   }
@@ -2457,7 +2463,7 @@ p.note {
       width: 100%;
       box-sizing: border-box;
       padding: 8px 10px;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale));
       border: 1px solid var(--popup-border);
       border-radius: 6px;
       background: var(--popup-surface);
@@ -2467,7 +2473,7 @@ p.note {
 
   & .nick-card-error {
     margin: 6px 0 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
     color: var(--required);
 
     &:empty {
@@ -2514,7 +2520,7 @@ dialog.modal {
   border: 1px solid var(--popup-border);
   border-radius: 8px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
   text-align: left;
 
   & .modal-head {
@@ -2523,7 +2529,7 @@ dialog.modal {
 
     & h2 {
       margin: 0;
-      font-size: 20px;
+      font-size: calc(20px * var(--text-scale));
       font-weight: bold;
       color: var(--popup-text-strong);
       border: none;
@@ -2533,7 +2539,7 @@ dialog.modal {
   & .modal-sub {
     margin: 6px 0 0;
     color: var(--popup-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
   }
 
   & .modal-x {
@@ -2547,7 +2553,7 @@ dialog.modal {
     border-radius: 6px;
     background: transparent;
     color: var(--popup-muted);
-    font-size: 24px;
+    font-size: calc(24px * var(--text-scale));
     line-height: 1;
     cursor: pointer;
 
@@ -2594,7 +2600,7 @@ dialog.modal {
   & label {
     display: block;
     margin-bottom: 6px;
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 0.02em;
@@ -2610,7 +2616,7 @@ dialog.modal {
     width: 100%;
     box-sizing: border-box;
     padding: 9px 10px;
-    font-size: 15px;
+    font-size: calc(15px * var(--text-scale));
     border: 1px solid var(--popup-border);
     border-radius: 6px;
     background: var(--popup-surface);
@@ -2626,7 +2632,7 @@ dialog.modal {
 /* footer buttons: quiet, the main action, a destructive one (left) */
 .modal-card .button {
   padding: 9px 16px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
   border: 1px solid var(--popup-border);
   border-radius: 6px;
   background: transparent;
@@ -2666,7 +2672,7 @@ dialog.modal {
     margin: 4px 0 12px;
     padding-bottom: 6px;
     border-bottom: 1px solid var(--popup-border);
-    font-size: 14px;
+    font-size: calc(14px * var(--text-scale));
     color: var(--popup-text-strong);
 
     & span {
@@ -2703,7 +2709,7 @@ dialog.modal {
     align-items: center;
     gap: 8px;
     margin: 0 0 14px;
-    font-size: 14px;
+    font-size: calc(14px * var(--text-scale));
     font-weight: normal;
     text-transform: none;
     letter-spacing: 0;
@@ -2713,7 +2719,7 @@ dialog.modal {
   & p.note {
     margin: 0;
     text-align: left;
-    font-size: 12px;
+    font-size: calc(12px * var(--text-scale));
     color: var(--popup-muted);
   }
 
