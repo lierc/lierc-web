@@ -623,9 +623,10 @@ div.header-right {
   position: relative;
   cursor: pointer;
 
+  /* starts where the sidebar's headings and row icons do */
   & h1 {
     margin: 0;
-    padding: 8px 0 8px 10px;
+    padding: 8px 0 8px 16px;
     font-size: calc(16px * var(--text-scale));
     line-height: calc(16px * var(--text-scale));
     color: var(--sidebar-text-strong);
@@ -635,7 +636,7 @@ div.header-right {
     position: relative;
 
     @media (max-width: 800px) {
-      padding: 10px 0 10px 10px;
+      padding: 10px 0 10px 16px;
     }
   }
 
