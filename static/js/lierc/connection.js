@@ -24,12 +24,18 @@ export class Connection extends EventTarget {
     // colour (color_seed), from NAMES under userhost-in-names and the
     // prefixes of its lines
     this.users = {};
+    // the host of each nick we know a username for, kept beside users
+    this.hosts = {};
     // IRCv3 metadata (avatars) by target, a nick or a lowercased channel
     this.metadata = {};
   }
 
   user_of(nick) {
     return this.users[nick];
+  }
+
+  host_of(nick) {
+    return this.hosts[nick];
   }
 
   meta(target, key) {
@@ -60,8 +66,11 @@ export class Connection extends EventTarget {
 
   // records the username of a line's prefix, for a nick we know
   #learn_user(prefix) {
-    if (prefix?.Name && prefix.User && this.#knows(prefix.Name))
+    if (prefix?.Name && prefix.User && this.#knows(prefix.Name)) {
       this.users[prefix.Name] = prefix.User;
+      if (prefix.Server)
+        this.hosts[prefix.Name] = prefix.Server;
+    }
   }
 
   // forgets nick once it's in none of our channels (never ours)
@@ -69,6 +78,7 @@ export class Connection extends EventTarget {
     if (nick == this.nick || this.channels.some((c) => c.nicks.includes(nick)))
       return;
     delete this.users[nick];
+    delete this.hosts[nick];
     delete this.metadata[nick];
   }
 
@@ -215,7 +225,7 @@ export class Connection extends EventTarget {
       const old = message.Prefix.Name;
       const nick = message.Params[0];
 
-      for (const map of [this.users, this.metadata]) {
+      for (const map of [this.users, this.hosts, this.metadata]) {
         if (old in map) {
           map[nick] = map[old];
           delete map[old];
@@ -295,6 +305,7 @@ export class Connection extends EventTarget {
         }
       });
       delete this.users[nick];
+      delete this.hosts[nick];
       delete this.metadata[nick];
       break;
     }
@@ -310,6 +321,8 @@ export class Connection extends EventTarget {
           this.channels.push(new Channel(name));
         if (message.Prefix.User)
           this.users[nick] = message.Prefix.User;
+        if (message.Prefix.Server)
+          this.hosts[nick] = message.Prefix.Server;
         this.#fire("channel:new", this.id, name, message);
       }
       else {
@@ -410,10 +423,12 @@ export class Connection extends EventTarget {
         for (const i in nicks) {
           if (nicks[i]) {
             const nick_mode = this.nick_mode(nicks[i]);
-            const [nick, user] = this.split_userhost(nick_mode[0]);
+            const [nick, user, host] = this.split_userhost(nick_mode[0]);
             channel.add_nick(nick, nick_mode[1]);
             if (user)
               this.users[nick] = user;
+            if (host)
+              this.hosts[nick] = host;
           }
         }
       }
@@ -569,6 +584,7 @@ export class Connection extends EventTarget {
     this.caps_enabled = {};
     this.isupport = {};
     this.users = {};
+    this.hosts = {};
     this.metadata = {};
     this.#fire("caps", this.id);
   }
