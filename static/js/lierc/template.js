@@ -274,9 +274,16 @@ const templates = {
       </p>`,
   }),
 
+  // the image viewer: no card, the image on the dimmed page; ← and → when
+  // the message has more than one
   image_popup: (v) => html`
     <div class="image-popup-wrap">
       <img class="image-popup" src="https://noembed.com/i/${v.href}">
+      <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+      ${v.many ? html`
+      <button type="button" class="image-prev" aria-label="Previous image">‹</button>
+      <button type="button" class="image-next" aria-label="Next image">›</button>
+      ` : ""}
     </div>
   `,
 

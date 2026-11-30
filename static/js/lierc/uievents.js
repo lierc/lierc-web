@@ -679,18 +679,27 @@ export const UIEvents = function(app) {
     const link = e.target.parentNode;
     const href = link.href;
 
-    const dialog = app.new_dialog("image_popup", {
-      href: href
-    });
     // the message's images, in order, for ←/→ (step_image_popup)
     const message = img.closest('.message-text') || img.closest('li');
-    dialog.images = [...message.querySelectorAll('.image-wrap a > img')]
+    const images = [...message.querySelectorAll('.image-wrap a > img')]
       .map((i) => i.parentNode.href);
-    dialog.image = Math.max(0, dialog.images.indexOf(href));
 
-    clickTouchEvent(dialog.el, (e) => {
+    const dialog = app.new_dialog("image_popup", {
+      href: href,
+      many: images.length > 1,
+    });
+    dialog.images = images;
+    dialog.image = Math.max(0, images.indexOf(href));
+
+    // the arrows step; a click anywhere else (the image too) closes it
+    dialog.el.addEventListener('click', (e) => {
+      const step = e.target.closest('.image-prev') ? -1
+        : e.target.closest('.image-next') ? 1 : 0;
       e.preventDefault();
-      dialog.close();
+      if (step)
+        step_image_popup(dialog, step);
+      else
+        dialog.close();
     });
   });
 
