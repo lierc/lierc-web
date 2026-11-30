@@ -1630,7 +1630,8 @@ export class App {
     // Enter for the main input (and other keys for shortcuts)
     input.addEventListener('keydown', (e) => {
       e.stopPropagation();
-      if (e.key == "Enter") {
+      // Enter confirming an IME's composition isn't a send
+      if (e.key == "Enter" && !e.isComposing) {
         e.preventDefault();
         form.requestSubmit();
       }
@@ -1652,7 +1653,13 @@ export class App {
       return e.message;
     }
     for (const line of lines) {
-      const res = await this.api.send_line(conn_id, line);
+      let res;
+      try {
+        res = await this.api.send_line(conn_id, line);
+      }
+      catch (e) {
+        return "Couldn't reach the server";
+      }
       if (!res.ok)
         return res.status == 409
           ? "Not connected to the server"

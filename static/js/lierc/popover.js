@@ -1,8 +1,8 @@
 // Content shown beside an element, in a native popover (popover="auto"):
 // the browser closes it on a click outside it or Escape, and draws it
-// above everything else; this places it, and closes it when what the
-// anchor is in scrolls. One is open at a time. Nothing here knows what
-// the content is.
+// above everything else; this places it, keeps it beside the anchor as
+// what holds it scrolls, and closes it once the anchor scrolls out of
+// view. One is open at a time. Nothing here knows what the content is.
 
 let current = null;
 // the anchor whose popover a click on it just closed (light dismiss): that
@@ -63,10 +63,19 @@ export function open_popover(anchor, content, opts = {}) {
   };
 
   // a scroll of anything holding the anchor (scroll doesn't bubble, so
-  // it's caught on the way down)
+  // it's caught on the way down): it follows the anchor while that's in
+  // view (a chat scrolling to a new line), and closes once it isn't
   const on_scroll = (e) => {
-    if (e.target == document || e.target.contains?.(anchor))
+    const box = e.target == document ? null : e.target;
+    if (box && !box.contains?.(anchor))
+      return;
+    const a = anchor.getBoundingClientRect();
+    const view = box ? box.getBoundingClientRect()
+      : { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
+    if (a.bottom <= view.top || a.top >= view.bottom || a.right <= view.left || a.left >= view.right)
       handle.close();
+    else
+      position();
   };
 
   let closed = false;
