@@ -144,6 +144,7 @@ let modal = null;
 // [data-close] inside it, or close(); {el, close()}. One modal at a time,
 // and opening one closes the popover. opts.class is added to the
 // <dialog>; opts.label names it when it has no .modal-head title;
+// opts.dismissable false keeps it open on Escape and the backdrop;
 // opts.on_close runs once, however it closes.
 export function open_modal(content, opts = {}) {
   close_popover();
@@ -181,10 +182,21 @@ export function open_modal(content, opts = {}) {
     },
   };
 
+  // opts.dismissable false: Escape and the backdrop leave it open; only
+  // [data-close] and close() end it
+  const dismissable = opts.dismissable ?? true;
+
   // Escape: ours to close, so on_close runs and it's removed
   el.addEventListener("cancel", (e) => {
     e.preventDefault();
-    handle.close();
+    if (dismissable)
+      handle.close();
+  });
+  // Chrome lets a second Escape in a row close a <dialog> whatever cancel
+  // does; one that mustn't be dismissed opens again
+  el.addEventListener("close", () => {
+    if (!closed && !dismissable && el.isConnected)
+      el.showModal();
   });
   // the content fills the <dialog>'s box, so a press and click that both
   // land on the <dialog> itself are on the dimmed area (a drag out of the
@@ -195,7 +207,8 @@ export function open_modal(content, opts = {}) {
   });
   el.addEventListener("click", (e) => {
     if (e.target == el && pressed_on_backdrop) {
-      handle.close();
+      if (dismissable)
+        handle.close();
       return;
     }
     if (e.target.closest("[data-close]")) {
