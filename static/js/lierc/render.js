@@ -2,6 +2,7 @@ import { Format } from "./format.js";
 import { color_seed, string_to_color } from "./nick-color.js";
 import { RelayMsg } from "./relaymsg.js";
 import { reply_to } from "./reply.js";
+import { rewrite_time } from "./time-format.js";
 
 // Fills a reply's line for its original (Render's .reply-original) with
 // the original's nick and plain text, and shows it.
@@ -346,28 +347,13 @@ export const Render = function(message, opts) {
 
   function timestamp (message) {
     const date = new Date(message.Time * 1000);
-    let h = String(date.getHours());
-    if (h.length < 2)
-      h = `0${h}`;
-    let m = String(date.getMinutes());
-    if (m.length < 2)
-      m = `0${m}`;
-
     const time = document.createElement('TIME');
     time.setAttribute('data-time', message.Time);
     time.setAttribute('title', date.toString());
-
-    if (opts?.['full_date']) {
-      const mos = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
-      const mo = mos[date.getMonth()];
-      const y = date.getYear() + 1900;
-      const d = date.getDate();
-      time.textContent =  `${mo} ${d}, ${y} ${h}:${m}`;
-    }
-    else {
-      time.textContent = `${h}:${m}`;
-    }
-
+    // data-full: written with the date (rewrite_time keeps it so)
+    if (opts?.['full_date'])
+      time.setAttribute('data-full', "");
+    rewrite_time(time);
     return time;
   }
 

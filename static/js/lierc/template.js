@@ -370,6 +370,13 @@ const templates = {
         <select name="text-scale">
           ${each(v.scales, (s) => html`<option value="${s.value}"${s.value == v.scale ? safe(" selected") : ""}>${s.label}</option>`)}
         </select>
+      </label>
+      <label class="setting">
+        <span class="setting-name">Time format <span class="setting-scope">your account</span></span>
+        <select name="time-format">
+          <option value="24h"${v.time_format == "24h" ? safe(" selected") : ""}>24-hour (13:00)</option>
+          <option value="12h"${v.time_format == "12h" ? safe(" selected") : ""}>12-hour (1:00 PM)</option>
+        </select>
       </label>`,
   }),
 

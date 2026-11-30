@@ -1,4 +1,5 @@
 import { API } from "./api.js";
+import { hour12, rewrite_time, set_hour12 } from "./time-format.js";
 import { is_auth_failure } from "./auth.js";
 import { avatar_src } from "./avatar.js";
 import { Commands } from "./commands.js";
@@ -175,6 +176,8 @@ export class App {
 
     // always, so a theme cached from another account or device is replaced
     this.set_theme(this.prefs['theme'] || 'default', true);
+    // before anything is rendered
+    this.apply_time_format(this.prefs['time-format']);
 
     await this.load_seen();
     this.init();
@@ -1606,8 +1609,18 @@ export class App {
     el.querySelector('.avatar-choose').addEventListener('click', () => input.click());
   }
 
-  // The Settings dialog: email and push notifications, theme and text
-  // size, each applied as soon as it's changed.
+  // The time-format pref, "12h" or "24h" (anything else, and the default):
+  // how times are written from now on, and every one already shown,
+  // focused panel or not.
+  apply_time_format(value) {
+    set_hour12(value == "12h");
+    const lists = [document, ...Object.values(this.panels).map((p) => p.elem.list)];
+    for (const list of lists)
+      list.querySelectorAll('time[data-time]').forEach(rewrite_time);
+  }
+
+  // The Settings dialog: email and push notifications, theme, text size
+  // and time format, each applied as soon as it's changed.
   show_settings() {
     // not before the account's prefs (and push) are known: it would show,
     // and could save, made-up values
@@ -1625,6 +1638,7 @@ export class App {
       theme: this.theme || "default",
       scales: TEXT_SCALES.map((s) => ({ value: String(s), label: `${Math.round(s * 100)}%` })),
       scale: String(saved_text_scale()),
+      time_format: hour12() ? "12h" : "24h",
     });
     const el = dialog.el;
     const field = (name) => el.querySelector(`[name="${name}"]`);
@@ -1634,6 +1648,10 @@ export class App {
     });
     field("theme").addEventListener('change', (e) => this.set_theme(e.target.value));
     field("text-scale").addEventListener('change', (e) => apply_text_scale(Number(e.target.value)));
+    field("time-format").addEventListener('change', (e) => {
+      this.apply_time_format(e.target.value);
+      this.update_pref("time-format", e.target.value);
+    });
 
     // push follows the browser's state, live while the dialog is open
     const push = field("push");
