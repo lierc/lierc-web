@@ -53,7 +53,8 @@ export function isNewer(page, data) {
 // the page a reload would load carries it too: if a deploy hasn't purged
 // the old page from Fastly yet, a reload would land back here, so nothing
 // is shown and the next check tries again. On finding it, it calls
-// onUpdate(kind), kind "major" or "minor" (releaseKind), once and stops. Failures are ignored until the next check.
+// onUpdate(kind), kind "major" or "minor" (releaseKind), once and stops.
+// Failures are ignored until the next check.
 export class UpdateCheck {
   #doc; #fetch; #now; #setInterval; #clearInterval; #interval; #onUpdate;
   #page; #last; #timer = null; #done = false;

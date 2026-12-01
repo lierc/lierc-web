@@ -611,6 +611,17 @@ export class App {
     });
   }
 
+  // Opens the private chats that had a draft before a required-update
+  // reload and that the load didn't open by itself (add_recent_privates
+  // keeps only recent ones); add_panel puts the draft back.
+  restore_private_drafts() {
+    for (const [id, draft] of this.drafts) {
+      if (draft.type == "private" && draft.name && !this.panels[id]
+          && this.connections[draft.connection])
+        this.add_panel(draft.name, draft.connection, { focus: false, dont_save: true });
+    }
+  }
+
   async connect() {
     const stream = this.api.stream();
 
@@ -717,7 +728,12 @@ export class App {
 
     await this.sync_missed();
     await this.add_recent_privates();
+    this.restore_private_drafts();
     this.stream = stream;
+    // the channels come back as the stream replays; a draft whose panel
+    // hasn't by then is dropped, so it can't turn up in a panel opened
+    // later
+    setTimeout(() => this.drafts.clear(), 20000);
   }
 
   get_panel(name, connection) {
@@ -824,7 +840,9 @@ export class App {
       panel.last_seen = this.last_seen[panel.id];
     const draft = this.drafts.get(panel.id);
     if (draft) {
-      panel.elem.input.innerHTML = draft;
+      panel.elem.input.innerHTML = draft.html;
+      // shown when the panel is focused (focus_panel)
+      panel.pending_reply = draft.reply || null;
       this.drafts.delete(panel.id);
     }
     panel.update_nav();
@@ -1351,6 +1369,11 @@ export class App {
 
     panel.focus();
     this.focused = panel;
+    // a reply that was in progress before a required-update reload
+    if (panel.pending_reply) {
+      this.show_reply(panel, panel.pending_reply);
+      panel.pending_reply = null;
+    }
     window.history.replaceState({}, "", panel.path);
     this.check_scroll(true);
     this.update_title();
@@ -1940,7 +1963,7 @@ export class App {
     clearInterval(this.required_update_timer);
     const storage = session_storage();
     if (storage)
-      save_drafts(storage, Object.values(this.panels));
+      save_drafts(storage, Object.values(this.panels), this.replying);
     window.location.reload();
   }
 
@@ -2429,13 +2452,7 @@ export class App {
     if (!panel || !message || !msgid)
       return;
     const { nick, text } = summary(message);
-    this.replying = { panel_id: panel.id, msgid, nick, text };
-
-    const bar = document.getElementById('reply-bar');
-    bar.querySelector('.reply-original-nick').textContent = nick;
-    bar.querySelector('.reply-original-text').textContent = text;
-    bar.hidden = false;
-    document.getElementById('foot').classList.add('replying');
+    this.show_reply(panel, { msgid, nick, text });
 
     const input = panel.elem.input;
     const own = this.connections[panel.connection]?.nick;
@@ -2447,6 +2464,17 @@ export class App {
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
+  }
+
+  // Makes {msgid, nick, text} the reply in progress in panel, with the
+  // Replying to bar showing it; the input is left as it is.
+  show_reply(panel, { msgid, nick, text }) {
+    this.replying = { panel_id: panel.id, msgid, nick, text };
+    const bar = document.getElementById('reply-bar');
+    bar.querySelector('.reply-original-nick').textContent = nick;
+    bar.querySelector('.reply-original-text').textContent = text;
+    bar.hidden = false;
+    document.getElementById('foot').classList.add('replying');
   }
 
   cancel_reply() {
