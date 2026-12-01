@@ -1155,7 +1155,8 @@ export class App {
     panel.set_loading(true);
 
     const highlight = panel.id == 'highlights';
-    const limit = panel.ignore_events ? 150 : 50;
+    // hidden or collapsed events leave fewer lines to see per row fetched
+    const limit = panel.ignore_events || panel.collapse_events ? 150 : 50;
     const name = panel.type == "status" ? "status" : panel.name;
     let url = panel.backlog_url;
 
