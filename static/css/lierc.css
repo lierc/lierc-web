@@ -388,7 +388,7 @@ div.flex-wrap {
   /* private chats: no icon, so nicks start where the icons do */
   & .nav-icon.private { display: none; }
   & .nav-icon.status::before { content: "\f1e6"; }
-  & .nav-icon.highlights::before { content: "\f005"; }
+  & .nav-icon.highlights::before { content: "\f0f3"; }
 
   & a.panel-name {
     flex: 1;
