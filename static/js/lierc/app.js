@@ -876,6 +876,7 @@ export class App {
       this.ignore_events_pref(panel);
 
     this.collapse_embeds_pref(panel);
+    this.collapse_events_pref(panel);
     this.monospace_nicks_pref(panel);
     this.ignore_nicks_pref(panel);
     this.send_typing_pref(panel);
@@ -2075,6 +2076,13 @@ export class App {
     const value = this.get_pref(`${panel.id}-ignore-events`);
     if (value !== undefined)
       panel.set_ignore_events(value);
+  }
+
+  // unset (or null) keeps the default: on
+  collapse_events_pref(panel) {
+    const value = this.get_pref(`${panel.id}-collapse-events`);
+    if (value !== undefined && value !== null)
+      panel.set_collapse_events(value);
   }
 
   collapse_embeds_pref(panel) {

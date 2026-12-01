@@ -419,6 +419,12 @@ export const UIEvents = function(app) {
     app.update_pref(`${app.focused.id}-ignore-events`, app.focused.ignore_events);
   });
 
+  clickTouchEvent(document.querySelector('#toggle-collapseevents a'), (e) => {
+    e.preventDefault();
+    app.focused.set_collapse_events(!app.focused.collapse_events);
+    app.update_pref(`${app.focused.id}-collapse-events`, app.focused.collapse_events);
+  });
+
   clickTouchEvent(document.querySelector('#toggle-sendtyping a'), (e) => {
     e.preventDefault();
     app.focused.set_send_typing(!app.focused.send_typing);

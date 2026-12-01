@@ -45,6 +45,7 @@ static/js/lierc/auth.js
 static/js/lierc/avatar.js
 static/js/lierc/image-proxy.js
 static/js/lierc/channel.js
+static/js/lierc/collapse.js
 static/js/lierc/commands.js
 static/js/lierc/completion.js
 static/js/lierc/connection.js

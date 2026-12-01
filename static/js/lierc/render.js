@@ -26,8 +26,10 @@ export const Render = function(message, opts) {
     const old = message.Prefix.Name;
     const nick = message.Params[0];
     message.Prefix.Name = nick;
+    const li = make("event", message);
+    li.setAttribute("data-old-nick", old);
     return append(
-      make("event", message),
+      li,
       [
         append(make_text(), [RelayMsg.render(old), " is now known as "]),
         make_nick(message),

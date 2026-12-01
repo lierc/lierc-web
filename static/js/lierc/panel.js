@@ -1,4 +1,5 @@
 import { avatar_initial, avatar_src } from "./avatar.js";
+import { fold_appended, fold_span, foldable, remove_run } from "./collapse.js";
 import { Editor } from "./editor.js";
 import { Embed } from "./embed.js";
 import { Emoji } from "./emoji.js";
@@ -58,6 +59,7 @@ export class Panel {
     this.monospace_nicks = [];
     this.ignore_nicks = [];
     this.ignore_events = false;
+    this.collapse_events = true;
     this.send_typing = true;
     this.collapse_embeds = false;
     this.pause_gifs = false;
@@ -211,6 +213,8 @@ export class Panel {
       this.elem.body.classList.add('hide-events');
     else
       this.elem.body.classList.remove('hide-events');
+
+    this.elem.body.classList.toggle('collapse-events', this.collapse_events);
 
     if (this.collapse_embeds)
       this.elem.body.classList.add('hide-embeds');
@@ -417,6 +421,7 @@ export class Panel {
           list.appendChild(els[i]);
         }
       }
+      this.fold_backlog(els);
       this.check_dates(els, true);
     });
 
@@ -438,6 +443,24 @@ export class Panel {
     this.last_seen_separator();
   }
 
+  // groups the runs in rows just prepended (newest first), joining the
+  // newest of them to a run already at the top of the list
+  fold_backlog(els) {
+    if (!els.length)
+      return;
+    const oldest = els[els.length - 1];
+    let end = els[0];
+    const next = end.nextElementSibling;
+    if (next?.classList.contains("event-summary")) {
+      end = next.rows[next.rows.length - 1];
+      remove_run(next);
+    }
+    else if (foldable(next, this.get_nick())) {
+      end = next;
+    }
+    fold_span(oldest, end, this.get_nick());
+  }
+
   check_dates(els, prepend) {
     const len = els.length;
     let prev_ts, prev_date;
@@ -448,7 +471,13 @@ export class Panel {
     }
 
     for (let i=0; i < len; i++) {
-      if (getComputedStyle(els[i]).display == "none")
+      // a run's summary goes by its rows (always one day); a folded row
+      // counts even while hidden (the separator goes after the older row,
+      // which is then its run's last: runs don't cross a day)
+      if (els[i].classList.contains('event-summary'))
+        continue;
+      const folded = els[i].classList.contains('folded');
+      if (!folded && getComputedStyle(els[i]).display == "none")
         continue;
 
       const time = els[i].getAttribute('data-time');
@@ -636,6 +665,7 @@ export class Panel {
 
       const append = () => {
         this.elem.list.appendChild(el);
+        fold_appended(el, this.get_nick());
 
         if (el.classList.contains("chat")) {
           const nick_el = el.querySelector('span[data-nick]');
@@ -775,14 +805,24 @@ export class Panel {
     if (this.focused && !this.is_scrolled())
       return;
 
-    const els = [...this.elem.list.querySelectorAll('li.chat')].filter((el) => {
+    // a run counts as one row (its summary) whether or not Collapse
+    // events shows it, and goes whole: its summary with its rows
+    const hiding = this.elem.body.classList.contains('hide-events');
+    const els = [...this.elem.list.querySelectorAll('li.chat, li.event-summary')].filter((el) => {
+      if (el.classList.contains('folded'))
+        return false;
+      if (el.classList.contains('event-summary'))
+        return !hiding;
       return getComputedStyle(el).display != "none";
     });
 
     const l = els.length;
     if (l > 300) {
       els.slice(0, l - 300).forEach((el) => {
-        el.parentNode.removeChild(el);
+        if (el.classList.contains('event-summary'))
+          remove_run(el, true);
+        else
+          el.remove();
       });
     }
   }
@@ -1325,6 +1365,15 @@ export class Panel {
     });
   }
 
+  // runs stay folded either way; this only shows summaries or rows
+  set_collapse_events(bool) {
+    this.scroll(() => {
+      if (this.focused)
+        this.elem.body.classList.toggle('collapse-events', bool);
+      this.collapse_events = bool;
+    });
+  }
+
   set_connected(bool, message) {
     this.connected = bool;
     this.update_nav();
@@ -1397,6 +1446,19 @@ export class Panel {
     if (this.last_seen) {
       let msg = this.elem.list.querySelector(`li[data-message-id="${this.last_seen}"]`);
       if (!msg) return;
+
+      // never between a run's rows: above its summary when the run went
+      // on after the last-read row, after the run when it ended there
+      if (msg.summary && msg != msg.summary.rows[msg.summary.rows.length - 1]) {
+        const summary = msg.summary;
+        this.scroll(() => {
+          this.elem.list.querySelector('.last-read')?.remove();
+          const sep = document.createElement('DIV');
+          sep.classList.add('last-read');
+          summary.before(sep);
+        });
+        return;
+      }
 
       // the next shown row: skipping hidden ones (events) and anything that
       // isn't an element, like the whitespace a date separator's template
