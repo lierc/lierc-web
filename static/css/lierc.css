@@ -515,7 +515,8 @@ div.flex-wrap {
     display: none;
     position: relative;
     text-align: left;
-    margin: 0px;
+    /* room under the last section, even when Privates is collapsed */
+    margin: 16px 0 0;
     padding: 0px;
     box-shadow: none;
   }
