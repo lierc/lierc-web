@@ -246,8 +246,8 @@ div.flex-wrap {
 
 /* The sidebar's lists (Discord-like): headings and row icons share one
    left edge (--nav-edge + --nav-pad); rows are pills inset --nav-edge
-   from the sidebar's sides; the highlight dot sits in that inset, left
-   of the pill, outside the icon column. */
+   from the sidebar's sides; a highlighted row, and a private chat with
+   unread messages, has a red count pill at its right end. */
 #nav {
   --nav-edge: 8px;
   --nav-pad: 8px;
@@ -451,22 +451,39 @@ div.flex-wrap {
     }
   }
 
-  /* a highlight: a dot in the inset left of the pill */
+  /* the highlight pill: red, the count in white, at the row's right end;
+     an empty one (a highlight with no count) is a small round dot */
+  & .nav-badge {
+    display: none;
+    flex: none;
+    min-width: calc(18px * var(--text-scale));
+    height: calc(18px * var(--text-scale));
+    padding: 0 calc(6px * var(--text-scale));
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: #e0245e;
+    color: #fff;
+    font-size: calc(11px * var(--text-scale));
+    line-height: calc(18px * var(--text-scale));
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    &:empty {
+      min-width: 0;
+      width: calc(8px * var(--text-scale));
+      height: calc(8px * var(--text-scale));
+      padding: 0;
+    }
+  }
+
   &.highlighted {
     color: var(--sidebar-text-strong);
     font-weight: 600;
+  }
 
-    &::before {
-      content: "";
-      position: absolute;
-      left: calc(1px - var(--nav-edge));
-      top: 50%;
-      width: 6px;
-      height: 6px;
-      margin-top: -3px;
-      border-radius: 50%;
-      background: var(--sidebar-highlight);
-    }
+  &.badged .nav-badge {
+    display: block;
   }
 
   &.disconnected {

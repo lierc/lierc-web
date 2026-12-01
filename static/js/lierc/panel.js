@@ -283,6 +283,18 @@ export class Panel {
         this.elem.nav.classList.add('disconnected');
     }
 
+    // the pill: on a highlighted row, with the number of unseen highlights
+    // (empty if there's no count, only the state); on a private chat with
+    // unseen messages from them, with their number (none without one)
+    const badge = this.elem.nav.querySelector('.nav-badge');
+    if (badge) {
+      const count = this.focused ? 0 : this.highlights;
+      const shown = !this.focused
+        && (this.highlighted || (this.type == "private" && this.unread && count > 0));
+      this.elem.nav.classList.toggle('badged', shown);
+      badge.textContent = !shown ? "" : count > 99 ? "99+" : count > 0 ? String(count) : "";
+    }
+
     if (this.network) {
       let title = this.network;
 

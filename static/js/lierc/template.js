@@ -381,8 +381,10 @@ const templates = {
   }),
 
   // no surrounding whitespace: callers use the element as firstChild
-  // a sidebar row: its icon (by panel type, drawn by lierc.css), its name
-  nav_item: (v) => html`<li data-panel-id="${v.id}"><span class="nav-icon ${v.icon}" aria-hidden="true"></span><a class="panel-name">${v.name}</a>${
+  // a sidebar row: its icon (by panel type, drawn by lierc.css), its name,
+  // and the highlight pill (shown on a highlighted row, panel.js fills in
+  // the count)
+  nav_item: (v) => html`<li data-panel-id="${v.id}"><span class="nav-icon ${v.icon}" aria-hidden="true"></span><a class="panel-name">${v.name}</a><span class="nav-badge"></span>${
     v.editable ? html`<a class="fa-solid fa-pencil edit edit-panel" title="Edit"></a>` : ""}</li>`,
 
   nick: (v) => html`<li data-avatar="${v.avatar}" data-color="${v.color}"><span class="nick-avatar" style="background-color: ${v.color}" data-initial="${v.initial}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span><a class="nick-list-nick" data-nick="${v.nick}" data-nick-order="${v.order}">${v.sigil}${v.nick}</a></li>`,
