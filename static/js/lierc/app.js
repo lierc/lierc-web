@@ -2385,7 +2385,7 @@ export class App {
     }
 
     this.highlights = new Panel({
-      name: "All Highlights",
+      name: "Highlights",
       id: "highlights",
       editable: false,
       backlog_url: "/highlight",

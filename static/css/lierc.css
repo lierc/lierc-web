@@ -302,7 +302,7 @@ div.flex-wrap {
   }
 }
 
-/* All Highlights on top, ruled off from the networks below it (as Slack does);
+/* Highlights on top, ruled off from the networks below it (as Slack does);
    the row keeps its pill where the others are, the line spans the pills */
 #meta-channels {
   margin: 0 var(--nav-edge);

@@ -882,7 +882,7 @@ export const UIEvents = function(app) {
   });
 
   // a reply's original line, its nick or text (not the empty rest of the
-  // line): jump to the original, where it's loaded (not in All Highlights,
+  // line): jump to the original, where it's loaded (not in Highlights,
   // whose rows come from many panels)
   app.elem.panel.addEventListener('click', (e) => {
     const line = e.target.closest('.reply-original-nick, .reply-original-text')
