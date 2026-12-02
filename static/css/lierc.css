@@ -1836,9 +1836,8 @@ ol.no-reply li.message .message-reply {
 /* ===== Input and footer ===== */
 
 /* as much room above the input box as the typing line leaves below it
-   (#input-box's 5px margin plus this; the line's 1em plus its 5px), and a
-   line along the top that the user bar's continues (app.js
-   align_user_bar) */
+   (#input-box's 5px margin plus this; the line's 1em plus its 5px); the
+   user bar's top lines up with it (app.js align_user_bar) */
 #foot {
   display: flex;
   flex-shrink: 0;
@@ -1848,7 +1847,6 @@ ol.no-reply li.message .message-reply {
   margin: 0;
   padding: 0;
   padding-top: calc(12px * var(--text-scale));
-  border-top: 1px solid var(--input-border);
   right: 0px;
   bottom: 0px;
   position: relative;

@@ -1759,12 +1759,11 @@ export class App {
     this.align_user_bar();
   }
 
-  // Pads the user bar so its top edge is the input area's (#foot's, whose
-  // top border its own continues) and its avatar's vertical centre the
-  // input box's: their heights come from font metrics, which differ by
-  // browser and text size. Measured only with the input empty, so a
-  // message of several lines doesn't move it; not in the narrow layout,
-  // where the left panel covers the input.
+  // Pads the user bar so its top edge is the input area's (#foot's) and its
+  // avatar's vertical centre the input box's: their heights come from font
+  // metrics, which differ by browser and text size. Measured only with the
+  // input empty, so a message of several lines doesn't move it; not in the
+  // narrow layout, where the left panel covers the input.
   align_user_bar() {
     const bar = this.elem.user_bar;
     const foot = document.getElementById('foot');
