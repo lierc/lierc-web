@@ -152,6 +152,15 @@ export class Commands {
       return parts.join(" ");
     });
 
+    // our IRCv3 metadata status, shown on nick cards; bare, it clears it.
+    // liercd saves it once the server confirms it, and sets it again on
+    // every connect.
+    add_command("status", [], (panel, line) => {
+      if (!app.connections[panel.connection]?.caps_enabled["draft/metadata-2"])
+        throw "This server doesn't support metadata";
+      return line ? `METADATA * SET status :${line}` : "METADATA * SET status";
+    });
+
     add_command("names", ["n", "nicks"], (panel, line) => {
       const parts = ["NAMES"];
       if (!line) {

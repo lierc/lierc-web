@@ -233,6 +233,7 @@ const templates = {
         <li><code>/query user message</code></li>
         <li><code>/say /hello</code></li>
         <li><code>/topic new topic message</code></li>
+        <li><code>/status message</code> (bare <code>/status</code> clears it)</li>
         <li><code>/last query</code></li>
         <li><code>/[un]ignore nickname</code></li>
         <li><code>/ignores</code></li>
