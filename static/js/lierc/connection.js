@@ -1,4 +1,5 @@
 import { Channel } from "./channel.js";
+import { parse_whox } from "./nick-card.js";
 
 // Events are the browser's own (EventTarget), so a listener that throws
 // is reported and the rest still run, and on_message carries on; on() and
@@ -535,6 +536,25 @@ export class Connection extends EventTarget {
       if (message.Params[0] == "METADATA")
         this.#fire("metadata:fail", this.id, message);
       this.#fire("status", this.id, message);
+      break;
+
+    // a WHOX reply, to the nick card's query (see nick-card.js): never
+    // shown; one that parses updates what we know and goes to the card
+    case "354": {
+      const info = parse_whox(message.Params);
+      if (info) {
+        if (this.#knows(info.nick)) {
+          this.users[info.nick] = info.user;
+          this.hosts[info.nick] = info.host;
+        }
+        this.#fire("whox", this.id, info);
+      }
+      break;
+    }
+
+    // End of WHO: it only marks the end of a listing, whose replies
+    // (a plain /who's 352s) show on their own
+    case "315":
       break;
 
     case "PING":

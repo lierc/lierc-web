@@ -395,6 +395,7 @@ const templates = {
     <span class="nick-card-avatar" style="background-color: ${v.color}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
     <div class="nick-card-body">
       <div class="nick-card-name"><span>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}</div>
+      <div class="nick-card-whox"></div>
       ${v.userhost ? html`<div class="nick-card-userhost">${v.userhost}</div>` : ""}
       ${v.shared.length ? html`<div class="nick-card-shared">In ${v.shared.join(", ")}</div>` : ""}
       <form class="nick-card-send">
@@ -403,6 +404,12 @@ const templates = {
       </form>
     </div>
   </div>`,
+
+  // the card's rows from its WHOX reply (nick-card.js parse_whox), filled
+  // in once the reply comes
+  nick_card_whox: (v) => html`${v.realname ? html`<div class="nick-card-realname">${v.realname}</div>` : ""}${
+    v.account ? html`<div class="nick-card-account">Logged in as ${v.account}</div>` : ""}${
+    v.away ? html`<div class="nick-card-away">Away</div>` : ""}`,
 };
 
 export const Template = (name, vars = {}) => escape(templates[name](vars));

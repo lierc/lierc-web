@@ -2488,7 +2488,17 @@ p.note {
     color: var(--popup-muted);
   }
 
+  /* from the card's WHOX reply */
+  & .nick-card-realname {
+    margin-top: 2px;
+    font-size: calc(14px * var(--text-scale));
+    color: var(--popup-text);
+    overflow-wrap: anywhere;
+  }
+
   & .nick-card-userhost,
+  & .nick-card-account,
+  & .nick-card-away,
   & .nick-card-shared {
     margin-top: 4px;
     font-size: calc(13px * var(--text-scale));

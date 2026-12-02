@@ -35,9 +35,9 @@ export function place(anchor, size, viewport, gap = 6) {
   return { left, top };
 }
 
-// Opens content beside anchor; {el, close()}, or null when the click that
-// just closed anchor's own popover is what asked (so a second click on
-// the same thing closes it). opts.class is added to the popover;
+// Opens content beside anchor; {el, position(), close()}, or null when
+// the click that just closed anchor's own popover is what asked (so a
+// second click on the same thing closes it). opts.class is added to the popover;
 // opts.on_close runs once, however it closes.
 export function open_popover(anchor, content, opts = {}) {
   if (dismissed.anchor == anchor && Date.now() - dismissed.at < 300) {
@@ -94,6 +94,8 @@ export function open_popover(anchor, content, opts = {}) {
 
   const handle = {
     el,
+    // places it again, after its content has changed size
+    position,
     close() {
       if (closed)
         return;

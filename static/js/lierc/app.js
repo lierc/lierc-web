@@ -8,7 +8,7 @@ import { prefill, summary } from "./reply.js";
 import { Emoji } from "./emoji.js";
 import { Favicon, favicon_state } from "./favicon.js";
 import { NETWORKS, network_for } from "./networks.js";
-import { nick_card_vars } from "./nick-card.js";
+import { nick_card_vars, whox_query } from "./nick-card.js";
 import { share_url } from "./join-link.js";
 import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
@@ -74,6 +74,9 @@ export class App {
     this.panels = {};
     this.focused = null;
     this.last_panel_id = null;
+    // the nick card last opened ({conn_id, nick, el, popover}), for its
+    // WHOX reply
+    this.nick_card = null;
     // unsent input saved by a reload for a required update, given back to
     // each panel as it's built
     const storage = session_storage();
@@ -507,6 +510,11 @@ export class App {
       const panel = this.get_panel(channel, conn);
       if (panel.focused)
         panel.update_nicks(nicks, this.connections[conn]);
+    });
+
+    // a WHOX reply: fills in the open nick card, if it's theirs
+    connection.on("whox", (conn, info) => {
+      this.fill_nick_card(conn, info);
     });
 
     // an avatar (or other metadata) changed: redraw the focused channel's
@@ -1717,8 +1725,14 @@ export class App {
     const wrap = document.createElement('DIV');
     wrap.innerHTML = Template("nick_card", nick_card_vars(conn, panel.name, nick, prefix));
     const card = wrap.firstElementChild;
-    if (!open_popover(anchor, card, { class: "nick-card-popover" }))
+    const popover = open_popover(anchor, card, { class: "nick-card-popover" });
+    if (!popover)
       return;
+    this.nick_card = { conn_id: conn.id, nick, el: card, popover };
+    // ask the server for their account, realname and away; the reply
+    // fills the card in (fill_nick_card). A failed send leaves it as is.
+    if (conn.isupport.WHOX)
+      this.api.send_line(conn.id, whox_query(nick)).catch(() => {});
 
     const form = card.querySelector('.nick-card-send');
     const input = form.querySelector('input');
@@ -1750,6 +1764,26 @@ export class App {
     // not on touch, where the keyboard would cover the card
     if (!this.touchstart)
       input.focus();
+  }
+
+  // Fills in the open nick card from info, a WHOX reply (nick-card.js
+  // parse_whox) on connection conn_id, when the card is still open and
+  // is for that nick there.
+  fill_nick_card(conn_id, info) {
+    const card = this.nick_card;
+    if (!card || card.conn_id != conn_id || !card.el.isConnected
+        || card.nick.toLowerCase() != info.nick.toLowerCase())
+      return;
+    const rows = card.el.querySelector('.nick-card-whox');
+    rows.innerHTML = Template("nick_card_whox", info);
+    let userhost = card.el.querySelector('.nick-card-userhost');
+    if (!userhost) {
+      userhost = document.createElement('DIV');
+      userhost.className = "nick-card-userhost";
+      rows.after(userhost);
+    }
+    userhost.textContent = `${info.user}@${info.host}`;
+    card.popover.position();
   }
 
   // Sends text to nick on connection conn_id, from the nick card, then
