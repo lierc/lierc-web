@@ -31,6 +31,33 @@ export function parse_whox(params) {
   };
 }
 
+// A homepage (metadata key) as the card shows it: a link only for http and
+// https, its text without the scheme or a trailing slash; anything else
+// (irc://, javascript:, not a URL) as plain text, href null.
+export function homepage_link(value) {
+  let url;
+  try {
+    url = new URL(value);
+  }
+  catch (e) {
+    return { href: null, text: value };
+  }
+  if (url.protocol != "http:" && url.protocol != "https:")
+    return { href: null, text: value };
+  return { href: value, text: value.replace(/^https?:\/\//i, "").replace(/\/$/, "") };
+}
+
+// Whether the card shows a WHOX realname: not when it repeats the nick, the
+// username (~ dropped) or the display name, as every relaychat user's does
+// (liercd sets it to their username).
+export function realname_shown(realname, { nick, user, display_name }) {
+  if (!realname)
+    return false;
+  const r = realname.toLowerCase();
+  return ![nick, user?.replace(/^~/, ""), display_name]
+    .some((v) => v && v.toLowerCase() == r);
+}
+
 // The nick card's template variables for nick on connection conn, from
 // the panel named panel_name: what conn knows of them, else what prefix
 // (a chat line's, {User, Server}) says. Their mode badge is for that
@@ -41,6 +68,9 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
   const url = conn.meta(nick, "avatar");
   const channel = conn.is_channel(panel_name) ? conn.channel(panel_name) : null;
   const sigils = channel ? conn.nicks(channel)[nick] : "";
+  // IRCv3 metadata keys (not color: it would clash with our nick colours)
+  const display_name = conn.meta(nick, "display-name") ?? "";
+  const homepage = conn.meta(nick, "homepage");
 
   return {
     nick,
@@ -50,5 +80,11 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
     badge: BADGES[sigils?.[0]] ?? "",
     userhost: user && host ? `${user}@${host}` : "",
     shared: conn.channels.filter((c) => c.nicks.includes(nick)).map((c) => c.name),
+    // shown only when it's more than the nick in other case
+    display_name: display_name.toLowerCase() == nick.toLowerCase() ? "" : display_name,
+    pronouns: conn.meta(nick, "pronouns") ?? "",
+    status: conn.meta(nick, "status") ?? "",
+    homepage: homepage ? homepage_link(homepage) : null,
+    bot: !!conn.meta(nick, "bot"),
   };
 }

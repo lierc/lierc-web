@@ -394,7 +394,10 @@ const templates = {
     <div class="nick-card-band" style="background-color: ${v.color}"></div>
     <span class="nick-card-avatar" style="background-color: ${v.color}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
     <div class="nick-card-body">
-      <div class="nick-card-name"><span>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}</div>
+      <div class="nick-card-name"><span>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}${v.bot ? html`<span class="nick-card-badge">Bot</span>` : ""}</div>
+      ${v.display_name || v.pronouns ? html`<div class="nick-card-ident">${[v.display_name, v.pronouns].filter((s) => s).join(" · ")}</div>` : ""}
+      ${v.status ? html`<div class="nick-card-status">“${v.status}”</div>` : ""}
+      ${v.homepage ? html`<div class="nick-card-homepage">${v.homepage.href ? html`<a href="${v.homepage.href}" target="_blank" rel="noopener noreferrer">${v.homepage.text}</a>` : v.homepage.text}</div>` : ""}
       <div class="nick-card-whox"></div>
       ${v.userhost ? html`<div class="nick-card-userhost">${v.userhost}</div>` : ""}
       ${v.shared.length ? html`<div class="nick-card-shared">In ${v.shared.join(", ")}</div>` : ""}

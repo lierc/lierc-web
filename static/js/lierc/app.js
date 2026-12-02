@@ -8,7 +8,7 @@ import { prefill, summary } from "./reply.js";
 import { Emoji } from "./emoji.js";
 import { Favicon, favicon_state } from "./favicon.js";
 import { NETWORKS, network_for } from "./networks.js";
-import { nick_card_vars, whox_query } from "./nick-card.js";
+import { nick_card_vars, realname_shown, whox_query } from "./nick-card.js";
 import { share_url } from "./join-link.js";
 import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
@@ -74,8 +74,8 @@ export class App {
     this.panels = {};
     this.focused = null;
     this.last_panel_id = null;
-    // the nick card last opened ({conn_id, nick, el, popover}), for its
-    // WHOX reply
+    // the nick card last opened ({conn_id, nick, el, popover,
+    // display_name}), for its WHOX reply
     this.nick_card = null;
     // unsent input saved by a reload for a required update, given back to
     // each panel as it's built
@@ -1723,12 +1723,13 @@ export class App {
     if (!conn)
       return;
     const wrap = document.createElement('DIV');
-    wrap.innerHTML = Template("nick_card", nick_card_vars(conn, panel.name, nick, prefix));
+    const vars = nick_card_vars(conn, panel.name, nick, prefix);
+    wrap.innerHTML = Template("nick_card", vars);
     const card = wrap.firstElementChild;
     const popover = open_popover(anchor, card, { class: "nick-card-popover" });
     if (!popover)
       return;
-    this.nick_card = { conn_id: conn.id, nick, el: card, popover };
+    this.nick_card = { conn_id: conn.id, nick, el: card, popover, display_name: vars.display_name };
     // ask the server for their account, realname and away; the reply
     // fills the card in (fill_nick_card). A failed send leaves it as is.
     if (conn.isupport.WHOX)
@@ -1775,7 +1776,9 @@ export class App {
         || card.nick.toLowerCase() != info.nick.toLowerCase())
       return;
     const rows = card.el.querySelector('.nick-card-whox');
-    rows.innerHTML = Template("nick_card_whox", info);
+    const realname = realname_shown(info.realname,
+      { nick: info.nick, user: info.user, display_name: card.display_name }) ? info.realname : null;
+    rows.innerHTML = Template("nick_card_whox", { ...info, realname });
     let userhost = card.el.querySelector('.nick-card-userhost');
     if (!userhost) {
       userhost = document.createElement('DIV');

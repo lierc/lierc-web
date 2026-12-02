@@ -2488,6 +2488,26 @@ p.note {
     color: var(--popup-muted);
   }
 
+  /* IRCv3 metadata: display name and pronouns, status, homepage */
+  & .nick-card-ident {
+    margin-top: 2px;
+    font-size: calc(14px * var(--text-scale));
+    color: var(--popup-text);
+    overflow-wrap: anywhere;
+  }
+
+  & .nick-card-status,
+  & .nick-card-homepage {
+    margin-top: 4px;
+    font-size: calc(13px * var(--text-scale));
+    color: var(--popup-muted);
+    overflow-wrap: anywhere;
+  }
+
+  & .nick-card-status {
+    font-style: italic;
+  }
+
   /* from the card's WHOX reply */
   & .nick-card-realname {
     margin-top: 2px;
