@@ -95,7 +95,15 @@ export function nick_confirmed(conn, nick, ms = 10000) {
     };
     const on_status = (e) => {
       const m = e.detail[1];
-      if (NICK_REFUSALS.includes(String(m.Command)) && String(m.Params[1] ?? "").toLowerCase() == want)
+      const command = String(m.Command);
+      const refused =
+        NICK_REFUSALS.includes(command) && String(m.Params[1] ?? "").toLowerCase() == want
+        // a generic error naming NICK (ergo's force-nick-equals-account:
+        // "You must use your account name as your nickname"), or the
+        // standard reply; neither names the nick asked for
+        || command == "400" && String(m.Params[1] ?? "").toUpperCase() == "NICK"
+        || command == "FAIL" && String(m.Params[0] ?? "").toUpperCase() == "NICK";
+      if (refused)
         finish(m.Params[m.Params.length - 1] || "The server refused it");
     };
     const timer = setTimeout(() => finish("The server didn't answer; see the status panel"), ms);
