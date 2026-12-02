@@ -97,6 +97,11 @@ dd {
   flex-grow: 1;
 }
 
+/* how far message rows inset their text; the input box lines up with it */
+:root {
+  --message-inset: 10px;
+}
+
 div.flex-wrap {
   display: flex;
   flex-direction: row;
@@ -1023,7 +1028,7 @@ ul.channel-controls li a:hover {
   /* a collapsed run's summary (not a .chat row) is laid out as one */
   & li.chat,
   & li.event-summary {
-    padding: 2px 10px;
+    padding: 2px var(--message-inset);
     position: relative;
     transition: none;
 
@@ -1863,6 +1868,8 @@ ol.no-reply li.message .message-reply {
   min-width: 0;
   margin: 5px;
   margin-bottom: 0;
+  /* its left edge where message text starts */
+  margin-left: var(--message-inset);
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   /* rounded, with a ring while typing, as the nick card's message box */
