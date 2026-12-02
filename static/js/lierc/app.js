@@ -98,6 +98,11 @@ export class App {
     this.mobile = App.detect_mobile();
     // lierc.css's narrow layout: by window width, not by device
     this.narrow = window.matchMedia('(max-width: 800px)');
+    // the user bar's bottom padding follows the input box (align_user_bar)
+    const foot = document.getElementById('foot');
+    if (foot && globalThis.ResizeObserver)
+      new ResizeObserver(() => this.align_user_bar()).observe(foot);
+    window.addEventListener('resize', () => this.align_user_bar());
     this.sortable = !this.mobile && !this.touchstart;
     this.theme = 'default';
     this.typing = [];
@@ -1849,6 +1854,30 @@ export class App {
       if (e.key == "Enter")
         open();
     });
+    this.align_user_bar();
+  }
+
+  // Pads the user bar at the bottom so its avatar's vertical centre is the
+  // input box's: the input area's height comes from font metrics, which
+  // differ by browser and text size. Measured only with the input empty,
+  // so a message of several lines doesn't move it; not in the narrow
+  // layout, where the left panel covers the input.
+  align_user_bar() {
+    const bar = this.elem.user_bar;
+    const box = document.getElementById('input-box');
+    const avatar = bar.querySelector('.user-bar-avatar');
+    if (this.narrow.matches || !box?.offsetHeight || !avatar) {
+      bar.style.removeProperty('--user-bar-pad-bottom');
+      return;
+    }
+    if (this.focused?.elem.input?.textContent.trim())
+      return;
+    // the avatar is centred in its row, which the nick and status can make
+    // taller than it
+    const row = Math.max(avatar.offsetHeight, bar.querySelector('.user-bar-text').offsetHeight);
+    const b = box.getBoundingClientRect();
+    const pad = bar.getBoundingClientRect().bottom - (b.top + b.height / 2) - row / 2;
+    bar.style.setProperty('--user-bar-pad-bottom', `${Math.max(0, pad)}px`);
   }
 
   // Redraws our own card, if it's open on connection conn_id (our metadata

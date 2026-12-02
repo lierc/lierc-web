@@ -2582,8 +2582,15 @@ p.note {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  /* the title area's (.flex-wrap-left header h1), so the avatar starts
+     where the title does; the bottom so the avatar is centred on the
+     input box (app.js align_user_bar) */
+  padding: 8px 16px var(--user-bar-pad-bottom, 8px);
   cursor: pointer;
+
+  @media (max-width: 800px) {
+    padding: 10px 16px;
+  }
 
   &:hover {
     background: var(--sidebar-hover);
