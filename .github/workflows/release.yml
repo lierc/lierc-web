@@ -31,8 +31,8 @@ jobs:
       - name: Pack
         run: |
           tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
-            -C dist -cf - . | gzip -n > "lierc-web-$TAG.tar.gz"
-          sha256sum "lierc-web-$TAG.tar.gz" > "lierc-web-$TAG.tar.gz.sha256"
+            -C dist -cf - . | gzip -n > "relaychat-web-$TAG.tar.gz"
+          sha256sum "relaychat-web-$TAG.tar.gz" > "relaychat-web-$TAG.tar.gz.sha256"
       # Re-runnable: a release left without its files by a failed run gets
       # them. One already complete isn't touched, so what's deployed from
       # it stays what was published.
@@ -42,6 +42,6 @@ jobs:
             gh release create "$TAG" --title "$TAG" --notes ""
           fi
           have=$(gh release view "$TAG" --json assets --jq '.assets[].name')
-          for f in "lierc-web-$TAG.tar.gz" "lierc-web-$TAG.tar.gz.sha256"; do
+          for f in "relaychat-web-$TAG.tar.gz" "relaychat-web-$TAG.tar.gz.sha256"; do
             grep -qxF "$f" <<< "$have" || gh release upload "$TAG" "$f"
           done

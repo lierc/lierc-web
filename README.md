@@ -1,5 +1,5 @@
-lierc-web
-=========
+relaychat-web
+=============
 
 The web UI of [relaychat](https://relaychat.party/), a web IRC client that
 stays connected when you close the tab. Try it at <https://relaychat.party/>.
