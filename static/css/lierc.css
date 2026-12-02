@@ -1894,6 +1894,7 @@ ol.no-reply li.message .message-reply {
 }
 
 #input .input {
+  position: relative;
   display: block;
   overflow: hidden;
   outline: none;
@@ -1906,6 +1907,21 @@ ol.no-reply li.message .message-reply {
   margin: 0;
   white-space: pre-wrap;
   font-family: var(--font-ui);
+}
+
+/* "Message #channel" while the box is empty (panel.js): placed over it, so
+   the caret still starts at the left, and clicks reach the box */
+#input .input.empty[data-placeholder]::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  color: var(--typing-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 
 /* emoji and upload buttons */

@@ -88,6 +88,15 @@ export class Panel {
     this.elem.input.setAttribute('data-panel-id', this.id);
     this.elem.input.classList.add('input');
     this.elem.input.setAttribute('autocapitalize', 'none');
+    // the placeholder (lierc.css) shows while the box is empty: no text but
+    // the editor's zero-width spaces, however it got that way (typing,
+    // sending, a draft put back)
+    const check_empty = () => this.elem.input.classList.toggle('empty',
+      !this.elem.input.textContent.replace(/\u200b/g, ""));
+    new MutationObserver(check_empty).observe(this.elem.input,
+      { childList: true, characterData: true, subtree: true });
+    check_empty();
+    this.update_placeholder();
     this.elem.filler.classList.add('filler');
 
     // an avatar that won't load shows the nick's letter instead (error
@@ -130,6 +139,16 @@ export class Panel {
   change_name(name) {
     this.name = name;
     this.update_nav();
+    this.update_placeholder();
+  }
+
+  // "Message #channel" or "Message nick" in the empty input; none in a
+  // status panel
+  update_placeholder() {
+    if (this.type == "channel" || this.type == "private")
+      this.elem.input.dataset.placeholder = `Message ${this.name}`;
+    else
+      delete this.elem.input.dataset.placeholder;
   }
 
   update_mode(mode) {
