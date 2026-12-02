@@ -9,7 +9,7 @@ Questions or ideas? Come talk in [#relaychat](https://relaychat.party/join/?netw
 The frontend that uses [lierc-api](https://github.com/lierc/lierc-api).
 There is no build step for development: the files are served as they are,
 and the dev stack in
-[lierc-docker-compose](https://github.com/lierc/lierc-docker-compose)
+[relaychat-docker-compose](https://github.com/lierc/relaychat-docker-compose)
 mounts this directory, so an edit shows up on reload.
 
 The files in `static/js/lierc/` are ES modules. Modules import each other,
