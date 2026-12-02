@@ -1868,8 +1868,9 @@ ol.no-reply li.message .message-reply {
   min-width: 0;
   margin: 5px;
   margin-bottom: 0;
-  /* its left edge where message text starts */
+  /* its edges where message text starts and ends */
   margin-left: var(--message-inset);
+  margin-right: var(--message-inset);
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   /* rounded, with a ring while typing, as the nick card's message box */
@@ -1932,6 +1933,9 @@ ol.no-reply li.message .message-reply {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* the line is only as tall as the font: room below it, so the clip
+     (for the ellipsis) doesn't cut descenders, without moving the text */
+  padding-bottom: 0.3em;
   pointer-events: none;
 }
 
