@@ -75,8 +75,9 @@ export function meta_confirmed(conn, key, value, ms = 10000) {
 
 // Wires our own editable nick card el (Template "nick_card", v.edit) for conn: a click (or
 // Enter) on a row edits it in place, Enter or leaving it saves, Escape
-// cancels, empty clears; the color row opens the colour picker; the
-// avatar opens a file picker and uploads. Each save sends the METADATA
+// cancels, empty clears; the band's pencil icon (on hover) opens the colour picker;
+// the avatar opens a menu (Change avatar, Remove avatar), or with none set
+// the file picker; the band's reset icon removes the color. Each save sends the METADATA
 // line (send_line) and waits for the server; a refusal or timeout shows
 // under the row. render(force) redraws the card; force even while a row is
 // being edited.
@@ -110,10 +111,6 @@ export function bind_profile(el, { conn, send_line, upload, render }) {
 
   const edit = (row) => {
     const key = row.dataset.key;
-    if (key == "color") {
-      row.querySelector("input[type=color]").click();
-      return;
-    }
     if (row.querySelector("input"))
       return;
     const input = document.createElement("INPUT");
@@ -161,19 +158,47 @@ export function bind_profile(el, { conn, send_line, upload, render }) {
     });
   });
 
-  el.querySelector('.profile-row[data-key="color"] input[type=color]')
-    ?.addEventListener("change", (e) => save("color", e.target.value));
+  // Color: the band's pencil icon (on hover) opens the colour picker
+  const color = el.querySelector("input[type=color]");
+  el.querySelector(".profile-color")?.addEventListener("click", () => color.click());
+  color?.addEventListener("change", (e) => save("color", e.target.value));
 
   el.querySelectorAll(".profile-remove").forEach((a) =>
     a.addEventListener("click", () => save(a.dataset.key, "")));
 
+  // the avatar: with one set, a menu (Change avatar, Remove avatar) under
+  // it; without, straight to the file picker
   const file = el.querySelector("input[type=file]");
   const avatar = el.querySelector(".profile-avatar");
-  avatar.addEventListener("click", () => file.click());
+  const menu = el.querySelector(".profile-avatar-menu");
+  const choose = () => {
+    if (menu)
+      menu.hidden = true;
+    file.click();
+  };
+  const open = () => {
+    if (menu)
+      menu.hidden = !menu.hidden;
+    else
+      choose();
+  };
+  avatar.addEventListener("click", (e) => {
+    e.stopPropagation();
+    open();
+  });
   avatar.addEventListener("keydown", (e) => {
     if (e.key == "Enter")
-      file.click();
+      open();
   });
+  if (menu) {
+    menu.querySelector(".profile-avatar-change").addEventListener("click", choose);
+    menu.querySelector(".profile-remove").addEventListener("click", () => { menu.hidden = true; });
+    // a click anywhere else on the card closes it
+    el.addEventListener("click", (e) => {
+      if (!menu.contains(e.target))
+        menu.hidden = true;
+    });
+  }
   file.addEventListener("change", async () => {
     const chosen = file.files[0];
     file.value = null;

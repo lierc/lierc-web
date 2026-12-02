@@ -1,7 +1,6 @@
 import { API } from "./api.js";
 import { hour12, rewrite_time, set_hour12 } from "./time-format.js";
 import { is_auth_failure } from "./auth.js";
-import { avatar_src } from "./avatar.js";
 import { Commands } from "./commands.js";
 import { Connection } from "./connection.js";
 import { prefill, summary } from "./reply.js";
@@ -13,7 +12,7 @@ import { share_url } from "./join-link.js";
 import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
 import { open_popover, close_popover, open_modal, close_modal, modal_open } from "./popover.js";
-import { bind_profile, meta_confirmed, profile_vars } from "./profile.js";
+import { bind_profile, profile_vars } from "./profile.js";
 import { privmsg_lines } from "./split.js";
 import { Template } from "./template.js";
 import { Render } from "./render.js";
@@ -1463,12 +1462,6 @@ export class App {
       // only for a closed connection, such as one whose nick the server
       // refused
       vars.connected = this.connections[connection.Id]?.connected;
-      // the avatar is set over IRCv3 metadata: offered when the server
-      // acked it, or while disconnected (saved for the next connect)
-      const conn = this.connections[connection.Id];
-      vars.avatar_field = !conn?.connected || "draft/metadata-2" in (conn?.caps_enabled ?? {});
-      const avatar = conn?.meta(conn.nick, "avatar") ?? config.Metadata?.avatar;
-      vars.avatar_preview = avatar ? avatar_src(avatar) : "";
     }
     else {
       vars.Nick = this.user.user;
@@ -1487,10 +1480,6 @@ export class App {
       vars.action = "/connection";
       vars.method = "POST";
       vars.edit = false;
-      // there's no server to ask yet: the avatar goes in the new
-      // connection's config, and liercd sets it on connect (a server
-      // without metadata ignores it)
-      vars.avatar_field = true;
     }
 
     this.elem.flex_wrap.classList.remove('open');
@@ -1514,7 +1503,6 @@ export class App {
 
     if (!connection)
       this.bind_network_presets(dialog.el);
-    this.bind_avatar_field(dialog.el, connection?.Id);
 
     const del = dialog.el.querySelector('.delete-connection');
     if (del && connection) {
@@ -1554,10 +1542,6 @@ export class App {
         Channels: form.querySelector('input[name="Channels"]')?.value.split(/\s*,\s*/) ?? [],
         Highlight: form.querySelector('input[name="Highlight"]').value.split(/\s*,\s*/),
       };
-      // a new connection's avatar, uploaded when it was chosen
-      const avatar = form.querySelector('input[name="avatar"]')?.dataset.link;
-      if (!connection && avatar)
-        data.Metadata = { avatar };
 
       try {
         await this.api.request(method, action, {
@@ -1578,89 +1562,6 @@ export class App {
           : "Couldn't save the connection");
       }
     });
-  }
-
-  // The Avatar field. In the edit dialog (id), choosing an image uploads it
-  // and sets it at once, and Remove removes it, apart from Save and Save &
-  // Reconnect. In the Add dialog (no id) the uploaded link is kept on the
-  // input (data-link) for the submit to put in the new connection's config.
-  bind_avatar_field(el, id) {
-    const input = el.querySelector('input[name="avatar"]');
-    if (!input)
-      return;
-    const preview = el.querySelector('.avatar-preview');
-    const remove = el.querySelector('.avatar-remove');
-    const status = el.querySelector('.avatar-status');
-
-    const show = (link) => {
-      preview.replaceChildren();
-      if (link) {
-        const img = document.createElement('IMG');
-        img.src = avatar_src(link);
-        img.alt = "";
-        preview.appendChild(img);
-      }
-      remove.hidden = !link;
-    };
-
-    const apply = async (link) => {
-      if (!id) {
-        if (link)
-          input.dataset.link = link;
-        else
-          delete input.dataset.link;
-        show(link);
-        status.textContent = "";
-        return;
-      }
-      status.textContent = link ? "Saving…" : "Removing…";
-      try {
-        const how = await this.set_avatar(id, link);
-        if (how == "sent") {
-          // shown once the server confirms it (its 761, or 766 for a
-          // removal); a refusal comes back as FAIL
-          status.textContent = "Waiting for the server…";
-          const error = await this.avatar_confirmed(id, link);
-          if (error) {
-            status.textContent = error;
-            return;
-          }
-        }
-        show(link);
-        status.textContent = how == "saved"
-          ? "Saved; set when the network connects"
-          : "";
-      }
-      catch (e) {
-        status.textContent = e.message;
-      }
-    };
-
-    input.addEventListener('change', async () => {
-      const file = input.files[0];
-      input.value = null;
-      if (!file)
-        return;
-      if (!file.type.startsWith("image/")) {
-        status.textContent = "Choose an image file";
-        return;
-      }
-      status.textContent = "Uploading…";
-      let link;
-      try {
-        link = await upload_image(file);
-      }
-      catch (e) {
-        status.textContent = e.message;
-        return;
-      }
-      await apply(link);
-    });
-    remove.addEventListener('click', () => apply(null));
-    // the native file input is hidden: its "No file selected." label is
-    // always true here (it's cleared after each upload) and Firefox won't
-    // shrink it, which pushed Remove out of the dialog
-    el.querySelector('.avatar-choose').addEventListener('click', () => input.click());
   }
 
   // The time-format pref, "12h" or "24h" (anything else, and the default):
@@ -1780,6 +1681,7 @@ export class App {
       vars.edit = true;
       vars.fields = profile.fields;
       vars.has_avatar = profile.has_avatar;
+      vars.color_value = profile.fields.find((f) => f.key == "color").value;
     }
     const wrap = document.createElement('DIV');
     wrap.innerHTML = Template("nick_card", vars);
@@ -1919,6 +1821,17 @@ export class App {
       card.el.querySelector('.nick-card-name').append(userhost);
     }
     userhost.textContent = `${info.user}@${info.host}`;
+    // logged in to an account: a verified icon after the nick, the account
+    // in its tooltip
+    card.el.querySelector('.nick-card-verified')?.remove();
+    if (info.account) {
+      const icon = document.createElement('SPAN');
+      icon.className = "nick-card-verified fa-solid fa-circle-check";
+      icon.title = `Logged in as ${info.account}`;
+      icon.setAttribute('role', 'img');
+      icon.setAttribute('aria-label', icon.title);
+      card.el.querySelector('.nick-card-name > span').after(icon);
+    }
     card.popover.position();
   }
 
@@ -1949,31 +1862,6 @@ export class App {
     this.add_panel(nick, conn_id, { focus: true });
     close_popover();
     return "";
-  }
-
-  // Waits for the server to confirm our avatar on connection id is now
-  // link (null: removed): "" when it does, else why not (its FAIL's text,
-  // or no answer within ms).
-  avatar_confirmed(id, link, ms = 10000) {
-    const conn = this.connections[id];
-    return conn ? meta_confirmed(conn, "avatar", link, ms) : Promise.resolve("");
-  }
-
-  // Sets (link) or removes (null) our avatar on connection id: as a
-  // METADATA line, which liercd saves once the server confirms it; when
-  // liercd isn't connected (409), saved through the API, which recreates
-  // the connection with it. "sent" or "saved"; throws on any other error.
-  async set_avatar(id, link) {
-    const line = link ? `METADATA * SET avatar :${link}` : "METADATA * SET avatar";
-    const res = await this.api.send_line(id, line);
-    if (res.ok)
-      return "sent";
-    if (res.status != 409)
-      throw new Error(res.error || `Couldn't set the avatar (${res.status})`);
-    await this.api.request("PUT", `/connection/${id}/config`, {
-      body: JSON.stringify({ Metadata: link ? { avatar: link } : {} })
-    });
-    return "saved";
   }
 
   // The Add a connection dialog's Network menu: picking a network fills in

@@ -51,16 +51,14 @@ const modal = (v) => {
     : html`<section class="modal-card ${v.class}">${inner}</section>`;
 };
 
-// one editable field of our own nick card (profile.js PROFILE_FIELDS, with
-// its value): the value, or a prompt when empty; Color is a swatch with a
-// hidden colour input
+// one editable text field of our own nick card (profile.js PROFILE_FIELDS,
+// with its value): the value, or a prompt when empty (Color is the band's
+// pencil icon, not a row)
 const profile_row = (f) => html`<div class="profile-field">
   <div class="profile-row" data-key="${f.key}" role="button" tabindex="0">${
-    f.key == "color" ? html`<span class="profile-label">${f.label}</span>${f.value ? html`<span class="profile-swatch" style="background-color: ${f.value}"></span>${f.value}` : html`<span class="profile-prompt">${f.prompt}</span>`}<input type="color" value="${f.value || "#000000"}">`
-    : f.value ? (f.key == "status" ? `\u201c${f.value}\u201d` : f.value)
+    f.value ? (f.key == "status" ? `\u201c${f.value}\u201d` : f.value)
     : html`<span class="profile-prompt">${f.prompt}</span>`
   }</div>
-  ${f.key == "color" && f.value ? html`<a class="profile-remove" data-key="color">Remove</a>` : ""}
   <p class="profile-error" data-key="${f.key}"></p>
 </div>`;
 
@@ -132,21 +130,7 @@ const templates = {
         <fieldset class="input-group">
           <label for="alias">Network alias</label>
           <input name="Alias" type="text" value="${v.Alias}">
-        </fieldset>
-        ${v.avatar_field ? html`
-        <fieldset class="input-group avatar-group">
-          <label for="avatar">Avatar
-            <span>${v.edit ? "(applied when chosen)" : "(set when the network connects)"}</span>
-          </label>
-          <div class="avatar-row">
-            <span class="avatar-preview">${v.avatar_preview ? html`<img src="${v.avatar_preview}" alt="">` : ""}</span>
-            <input name="avatar" type="file" accept="image/*" hidden>
-            <button type="button" class="avatar-choose button">Choose image…</button>
-            <button type="button" class="avatar-remove button"${v.avatar_preview ? "" : html` hidden`}>Remove</button>
-          </div>
-          <p class="note avatar-status"></p>
-        </fieldset>
-        ` : ""}`;
+        </fieldset>`;
     return modal({
       class: "config",
       form: { method: v.method, action: v.action },
@@ -407,12 +391,19 @@ const templates = {
   // Our own (v.own) has no message box; v.edit makes its fields editable
   // in place (profile.js bind_profile)
   nick_card: (v) => html`<div class="nick-card${v.edit ? " editable" : ""}">
-    <div class="nick-card-band" style="background-color: ${v.band}"></div>
+    <div class="nick-card-band" style="background-color: ${v.band}">${v.edit ? html`
+      ${v.color_value ? html`<button type="button" class="profile-icon profile-remove fa-solid fa-rotate-left" data-key="color" title="Remove color" aria-label="Remove color"></button>` : ""}
+      <button type="button" class="profile-icon profile-color fa-solid fa-pen" title="Color" aria-label="Color"></button>
+      <input type="color" value="${v.color_value || "#000000"}">` : ""}</div>
     <span class="nick-card-avatar${v.edit ? " profile-avatar" : ""}" style="background-color: ${v.color}"${v.edit ? html` role="button" tabindex="0" title="Change avatar"` : ""}>${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+    ${v.edit && v.has_avatar ? html`<div class="profile-avatar-menu" role="menu" hidden>
+      <button type="button" role="menuitem" class="profile-avatar-change">Change avatar</button>
+      <button type="button" role="menuitem" class="profile-remove" data-key="avatar">Remove avatar</button>
+    </div>` : ""}
     ${v.edit ? html`<input type="file" accept="image/*" hidden>` : ""}
     <div class="nick-card-body">
       <div class="nick-card-name"><span>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}${v.bot ? html`<span class="nick-card-badge">Bot</span>` : ""}${v.userhost ? html`<span class="nick-card-userhost">${v.userhost}</span>` : ""}</div>
-      ${v.edit ? html`${v.has_avatar ? html`<a class="profile-remove" data-key="avatar">Remove avatar</a>` : ""}<p class="profile-error" data-key="avatar"></p>${each(v.fields, (f) => profile_row(f))}` : html`
+      ${v.edit ? html`<p class="profile-error" data-key="avatar"></p><p class="profile-error" data-key="color"></p>${each(v.fields.filter((f) => f.key != "color"), (f) => profile_row(f))}` : html`
       ${v.display_name || v.pronouns ? html`<div class="nick-card-ident">${[v.display_name, v.pronouns].filter((s) => s).join(" · ")}</div>` : ""}
       ${v.status ? html`<div class="nick-card-status">“${v.status}”</div>` : ""}
       ${v.homepage ? html`<div class="nick-card-homepage">${v.homepage.href ? html`<a href="${v.homepage.href}" target="_blank" rel="noopener noreferrer">${v.homepage.text}</a>` : v.homepage.text}</div>` : ""}`}
@@ -439,7 +430,6 @@ const templates = {
   // the card's rows from its WHOX reply (nick-card.js parse_whox), filled
   // in once the reply comes
   nick_card_whox: (v) => html`${v.realname ? html`<div class="nick-card-realname">${v.realname}</div>` : ""}${
-    v.account ? html`<div class="nick-card-account">Logged in as ${v.account}</div>` : ""}${
     v.away ? html`<div class="nick-card-away">Away</div>` : ""}`,
 };
 

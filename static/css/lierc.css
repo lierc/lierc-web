@@ -964,33 +964,6 @@ ul.channel-controls li a:hover {
   }
 }
 
-/* the Avatar field in the Add and Edit network dialogs */
-.avatar-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  & .avatar-preview {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: color-mix(in srgb, currentColor 12%, transparent);
-
-    & img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-  }
-
-  & .avatar-remove[hidden] {
-    display: none;
-  }
-}
-
 /* ===== Message list ===== */
 
 #panel ol {
@@ -2485,6 +2458,15 @@ p.note {
       align-self: center;
     }
 
+    /* logged in to an account (its name in the tooltip) */
+    & .nick-card-verified {
+      align-self: center;
+      margin-left: -4px;
+      font-size: calc(15px * var(--text-scale));
+      color: var(--link);
+      cursor: default;
+    }
+
     & .nick-card-userhost {
       margin-top: 0;
       min-width: 0;
@@ -2531,7 +2513,6 @@ p.note {
   }
 
   & .nick-card-userhost,
-  & .nick-card-account,
   & .nick-card-away,
   & .nick-card-shared {
     margin-top: 4px;
@@ -2647,13 +2628,128 @@ p.note {
 
 /* our own nick card's editable fields (profile.js bind_profile) */
 .nick-card.editable {
+  position: relative;
+
+  /* our avatar: darkened with a pencil on hover, as Discord's */
   & .nick-card-avatar {
     cursor: pointer;
+
+    &::after {
+      content: "\f303";
+      font-family: var(--fa-family-classic);
+      font-weight: 900;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.5);
+      color: var(--white);
+      font-size: calc(18px * var(--text-scale));
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+    }
   }
 
-  & .nick-card-body > .profile-remove {
-    display: inline-block;
-    margin-bottom: 2px;
+  /* Color: a pencil (and, when set, a reset) in the band's top right,
+     shown on hovering the band, as Discord's banner edit; always on touch
+     screens, which can't hover */
+  & .nick-card-band {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 6px;
+    box-sizing: border-box;
+
+    & input[type=color] {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  & .profile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.7);
+    color: var(--white);
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+  }
+
+  & .nick-card-band:hover .profile-icon,
+  & .nick-card-band:focus-within .profile-icon {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    & .profile-icon {
+      opacity: 1;
+    }
+  }
+
+  /* the avatar's menu, beside it, overlapping its right side (the avatar
+     is 72px from 14px, 24px down) */
+  & .profile-avatar-menu {
+    position: absolute;
+    left: 70px;
+    top: 56px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
+    padding: 4px;
+    border: 1px solid var(--popup-border);
+    border-radius: 6px;
+    background: var(--popup-bg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+    &[hidden] {
+      display: none;
+    }
+
+    & button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      background: none;
+      color: var(--popup-text);
+      font: inherit;
+      font-size: calc(13px * var(--text-scale));
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--popup-surface);
+      }
+    }
+
+    & .profile-remove {
+      color: var(--required);
+    }
   }
 
   & .profile-row {
@@ -2680,36 +2776,15 @@ p.note {
       padding: 2px 4px;
     }
 
-    & input[type=color] {
-      position: absolute;
-      width: 0;
-      height: 0;
-      opacity: 0;
-      pointer-events: none;
-    }
   }
 
   & .profile-row[data-key=status] {
     font-style: italic;
   }
 
-  & .profile-prompt,
-  & .profile-label {
+  & .profile-prompt {
     color: var(--popup-muted);
     font-style: normal;
-  }
-
-  & .profile-swatch {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
-    border: 1px solid var(--popup-border);
-  }
-
-  & .profile-remove {
-    font-size: calc(12px * var(--text-scale));
-    cursor: pointer;
   }
 
   & .profile-error {
@@ -2969,7 +3044,6 @@ dialog.modal {
     color: var(--popup-muted);
   }
 
-  & .avatar-row .button,
   & .pass-row .button {
     padding: 6px 12px;
   }
