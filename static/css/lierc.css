@@ -1865,6 +1865,8 @@ ol.no-reply li.message .message-reply {
   margin-bottom: 0;
   background: var(--input-bg);
   border: 1px solid var(--input-border);
+  /* rounded, with a ring while typing, as the nick card's message box */
+  border-radius: 6px;
 
   &:has(.input.disabled) {
     background: var(--input-disabled-bg);
@@ -1872,8 +1874,7 @@ ol.no-reply li.message .message-reply {
 
   &:has(.input:focus) {
     border-color: var(--input-focus-border);
-    box-shadow: 0 0 0 1px var(--input-focus-ring);
-    border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--input-focus-ring);
   }
 }
 
@@ -1903,7 +1904,8 @@ ol.no-reply li.message .message-reply {
   min-height: calc(19px * var(--text-scale));
   background: transparent;
   border: 0;
-  padding: 6px;
+  /* the nick card's message box's */
+  padding: 8px 10px;
   margin: 0;
   white-space: pre-wrap;
   font-family: var(--font-ui);
@@ -1914,10 +1916,12 @@ ol.no-reply li.message .message-reply {
 #input .input.empty[data-placeholder]::before {
   content: attr(data-placeholder);
   position: absolute;
-  top: 6px;
-  left: 6px;
-  right: 6px;
-  color: var(--typing-text);
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  /* the theme's own text colour, faded: about the same low contrast in
+     every theme */
+  color: color-mix(in srgb, currentColor 45%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
