@@ -15,10 +15,17 @@ globalThis.document?.addEventListener("pointerdown", (e) => { pressed = e.target
 
 // Where content of size goes beside anchor (a DOMRect) in viewport: to the
 // right, top-aligned; else to the left; else below; then moved to stay
-// gap inside the viewport.
-export function place(anchor, size, viewport, gap = 6) {
+// gap inside the viewport. side "above": over the anchor, flush with its
+// left edge (the user bar's card, as wide as the bar), kept inside the
+// viewport sideways but not a gap in from its edges.
+export function place(anchor, size, viewport, gap = 6, side = "beside") {
   let left, top;
-  if (anchor.right + gap + size.width <= viewport.width - gap) {
+  if (side == "above") {
+    left = Math.max(0, Math.min(anchor.left, viewport.width - size.width));
+    top = Math.max(gap, Math.min(anchor.top - gap - size.height, viewport.height - gap - size.height));
+    return { left, top };
+  }
+  else if (anchor.right + gap + size.width <= viewport.width - gap) {
     left = anchor.right + gap;
     top = anchor.top;
   }
@@ -37,8 +44,9 @@ export function place(anchor, size, viewport, gap = 6) {
 
 // Opens content beside anchor; {el, position(), close()}, or null when
 // the click that just closed anchor's own popover is what asked (so a
-// second click on the same thing closes it). opts.class is added to the popover;
-// opts.on_close runs once, however it closes.
+// second click on the same thing closes it). opts.class is added to the
+// popover; opts.side is place()'s side; opts.on_close runs once, however
+// it closes.
 export function open_popover(anchor, content, opts = {}) {
   if (dismissed.anchor == anchor && Date.now() - dismissed.at < 300) {
     dismissed = { anchor: null, at: 0 };
@@ -57,7 +65,7 @@ export function open_popover(anchor, content, opts = {}) {
   const position = () => {
     const { left, top } = place(anchor.getBoundingClientRect(),
       { width: el.offsetWidth, height: el.offsetHeight },
-      { width: window.innerWidth, height: window.innerHeight });
+      { width: window.innerWidth, height: window.innerHeight }, 6, opts.side);
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
   };

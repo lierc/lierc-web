@@ -2468,14 +2468,28 @@ p.note {
     padding: 6px 16px 14px;
   }
 
+  /* the nick, its badges, then user@host at the smaller size: beside them
+     when it fits, else whole on the line below (flex wraps by an item's
+     full width) */
   & .nick-card-name {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
     font-size: calc(20px * var(--text-scale));
     font-weight: bold;
     color: var(--popup-text-strong);
     overflow-wrap: anywhere;
+
+    & .nick-card-badge {
+      align-self: center;
+    }
+
+    & .nick-card-userhost {
+      margin-top: 0;
+      min-width: 0;
+      font-weight: normal;
+    }
   }
 
   & .nick-card-badge {
@@ -2543,6 +2557,156 @@ p.note {
 
   & .nick-card-error {
     margin: 6px 0 0;
+    font-size: calc(12px * var(--text-scale));
+    color: var(--required);
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+/* the user bar at the bottom of the left panel: our avatar, nick and
+   status on the focused panel's connection; a click opens our card */
+#user-bar {
+  flex: none;
+  background: var(--sidebar-bg);
+  border-top: 1px solid var(--sidebar-hover);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.user-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sidebar-hover);
+  }
+
+  & .user-bar-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    color: var(--white);
+    font-weight: bold;
+    font-size: calc(14px * var(--text-scale));
+
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  & .user-bar-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  & .user-bar-nick {
+    color: var(--sidebar-text-strong);
+    font-weight: bold;
+    font-size: calc(14px * var(--text-scale));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .user-bar-status {
+    color: var(--sidebar-link);
+    font-size: calc(12px * var(--text-scale));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.muted {
+      color: var(--sidebar-muted);
+    }
+  }
+}
+
+/* our own nick card's editable fields (profile.js bind_profile) */
+.nick-card.editable {
+  & .nick-card-avatar {
+    cursor: pointer;
+  }
+
+  & .nick-card-body > .profile-remove {
+    display: inline-block;
+    margin-bottom: 2px;
+  }
+
+  & .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px -4px 0;
+    padding: 3px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: calc(13px * var(--text-scale));
+    color: var(--popup-text);
+    overflow-wrap: anywhere;
+    min-height: 1.4em;
+
+    &:hover {
+      background: var(--popup-surface);
+    }
+
+    & input[type=text] {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      padding: 2px 4px;
+    }
+
+    & input[type=color] {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  & .profile-row[data-key=status] {
+    font-style: italic;
+  }
+
+  & .profile-prompt,
+  & .profile-label {
+    color: var(--popup-muted);
+    font-style: normal;
+  }
+
+  & .profile-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--popup-border);
+  }
+
+  & .profile-remove {
+    font-size: calc(12px * var(--text-scale));
+    cursor: pointer;
+  }
+
+  & .profile-error {
+    margin: 0;
     font-size: calc(12px * var(--text-scale));
     color: var(--required);
 

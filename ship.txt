@@ -66,6 +66,7 @@ static/js/lierc/nick-color.js
 static/js/lierc/notifier.js
 static/js/lierc/panel.js
 static/js/lierc/popover.js
+static/js/lierc/profile.js
 static/js/lierc/relaymsg.js
 static/js/lierc/render.js
 static/js/lierc/reply.js

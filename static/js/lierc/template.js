@@ -51,6 +51,19 @@ const modal = (v) => {
     : html`<section class="modal-card ${v.class}">${inner}</section>`;
 };
 
+// one editable field of our own nick card (profile.js PROFILE_FIELDS, with
+// its value): the value, or a prompt when empty; Color is a swatch with a
+// hidden colour input
+const profile_row = (f) => html`<div class="profile-field">
+  <div class="profile-row" data-key="${f.key}" role="button" tabindex="0">${
+    f.key == "color" ? html`<span class="profile-label">${f.label}</span>${f.value ? html`<span class="profile-swatch" style="background-color: ${f.value}"></span>${f.value}` : html`<span class="profile-prompt">${f.prompt}</span>`}<input type="color" value="${f.value || "#000000"}">`
+    : f.value ? (f.key == "status" ? `\u201c${f.value}\u201d` : f.value)
+    : html`<span class="profile-prompt">${f.prompt}</span>`
+  }</div>
+  ${f.key == "color" && f.value ? html`<a class="profile-remove" data-key="color">Remove</a>` : ""}
+  <p class="profile-error" data-key="${f.key}"></p>
+</div>`;
+
 const templates = {
   // Add a network, or Edit network (v.edit): in Edit, Save saves every
   // field and Save & Reconnect saves them and reconnects
@@ -390,23 +403,37 @@ const templates = {
 
   nick: (v) => html`<li data-avatar="${v.avatar}" data-color="${v.color}"><span class="nick-avatar" style="background-color: ${v.color}" data-initial="${v.initial}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span><a class="nick-list-nick" data-nick="${v.nick}" data-nick-order="${v.order}">${v.sigil}${v.nick}</a></li>`,
 
-  // the card a click on a nick opens (nick-card.js gives its variables)
-  nick_card: (v) => html`<div class="nick-card">
-    <div class="nick-card-band" style="background-color: ${v.color}"></div>
-    <span class="nick-card-avatar" style="background-color: ${v.color}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+  // the card a click on a nick opens (nick-card.js gives its variables).
+  // Our own (v.own) has no message box; v.edit makes its fields editable
+  // in place (profile.js bind_profile)
+  nick_card: (v) => html`<div class="nick-card${v.edit ? " editable" : ""}">
+    <div class="nick-card-band" style="background-color: ${v.band}"></div>
+    <span class="nick-card-avatar${v.edit ? " profile-avatar" : ""}" style="background-color: ${v.color}"${v.edit ? html` role="button" tabindex="0" title="Change avatar"` : ""}>${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+    ${v.edit ? html`<input type="file" accept="image/*" hidden>` : ""}
     <div class="nick-card-body">
-      <div class="nick-card-name"><span>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}${v.bot ? html`<span class="nick-card-badge">Bot</span>` : ""}</div>
+      <div class="nick-card-name"><span>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}${v.bot ? html`<span class="nick-card-badge">Bot</span>` : ""}${v.userhost ? html`<span class="nick-card-userhost">${v.userhost}</span>` : ""}</div>
+      ${v.edit ? html`${v.has_avatar ? html`<a class="profile-remove" data-key="avatar">Remove avatar</a>` : ""}<p class="profile-error" data-key="avatar"></p>${each(v.fields, (f) => profile_row(f))}` : html`
       ${v.display_name || v.pronouns ? html`<div class="nick-card-ident">${[v.display_name, v.pronouns].filter((s) => s).join(" · ")}</div>` : ""}
       ${v.status ? html`<div class="nick-card-status">“${v.status}”</div>` : ""}
-      ${v.homepage ? html`<div class="nick-card-homepage">${v.homepage.href ? html`<a href="${v.homepage.href}" target="_blank" rel="noopener noreferrer">${v.homepage.text}</a>` : v.homepage.text}</div>` : ""}
+      ${v.homepage ? html`<div class="nick-card-homepage">${v.homepage.href ? html`<a href="${v.homepage.href}" target="_blank" rel="noopener noreferrer">${v.homepage.text}</a>` : v.homepage.text}</div>` : ""}`}
       <div class="nick-card-whox"></div>
-      ${v.userhost ? html`<div class="nick-card-userhost">${v.userhost}</div>` : ""}
       ${v.shared.length ? html`<div class="nick-card-shared">In ${v.shared.join(", ")}</div>` : ""}
-      <form class="nick-card-send">
+      ${v.own ? "" : html`<form class="nick-card-send">
         <input name="text" type="text" placeholder="Message ${v.nick}" autocomplete="off">
         <p class="nick-card-error"></p>
-      </form>
+      </form>`}
     </div>
+  </div>`,
+
+  // the bar at the bottom of the left panel: our avatar, nick and status
+  // on the focused panel's connection (app.js render_user_bar); a click
+  // opens our own card
+  user_bar: (v) => html`<div class="user-bar" role="button" tabindex="0" title="Your profile">
+    <span class="user-bar-avatar" style="background-color: ${v.color}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+    <span class="user-bar-text">
+      <span class="user-bar-nick">${v.nick}</span>
+      ${v.status_text ? html`<span class="user-bar-status${v.status_muted ? " muted" : ""}">${v.status_text}</span>` : ""}
+    </span>
   </div>`,
 
   // the card's rows from its WHOX reply (nick-card.js parse_whox), filled

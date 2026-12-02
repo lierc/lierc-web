@@ -13,6 +13,7 @@ import { share_url } from "./join-link.js";
 import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
 import { open_popover, close_popover, open_modal, close_modal, modal_open } from "./popover.js";
+import { bind_profile, meta_confirmed, profile_vars } from "./profile.js";
 import { privmsg_lines } from "./split.js";
 import { Template } from "./template.js";
 import { Render } from "./render.js";
@@ -74,8 +75,9 @@ export class App {
     this.panels = {};
     this.focused = null;
     this.last_panel_id = null;
-    // the nick card last opened ({conn_id, nick, el, popover,
-    // display_name}), for its WHOX reply
+    // the nick card last opened ({conn_id, nick, el, popover, panel_name,
+    // own, width, display_name, whox}), for its WHOX reply and, our own,
+    // redraws
     this.nick_card = null;
     // unsent input saved by a reload for a required update, given back to
     // each panel as it's built
@@ -112,6 +114,7 @@ export class App {
       scroll: document.getElementById('panel-scroll'),
       title: document.getElementsByTagName('title')[0],
       nicks: document.getElementById('nicks'),
+      user_bar: document.getElementById('user-bar'),
       body: document.body,
       audio: Audio ? new Audio(new URL("../../ent_communicator1.mp3", import.meta.url)) : undefined,
       emoji: document.getElementById('emoji'),
@@ -202,6 +205,8 @@ export class App {
     // the next server connection's CAP ACK and 005 refill them
     if (!status)
       connection.reset_server_state();
+    if (this.focused?.connection == conn_id)
+      this.render_user_bar();
 
     for (const id in this.panels) {
       const panel = this.panels[id];
@@ -414,7 +419,11 @@ export class App {
       this.set_connected(id, connected);
     }
 
-    connection.on("caps", (conn) => this.update_can_react(conn));
+    connection.on("caps", (conn) => {
+      this.update_can_react(conn);
+      if (this.focused?.connection == conn)
+        this.render_user_bar();
+    });
 
     connection.on("channel:new", (conn, channel, message) => {
       this.channel_joined(conn, channel, message);
@@ -519,7 +528,13 @@ export class App {
 
     // an avatar (or other metadata) changed: redraw the focused channel's
     // nick list if it's on this connection
-    connection.on("metadata", (conn) => {
+    connection.on("metadata", (conn, target) => {
+      // ours only: others' arrive in bursts (a JOIN's, a SYNC's)
+      if (target == this.connections[conn].nick) {
+        if (this.focused?.connection == conn)
+          this.render_user_bar();
+        this.redraw_own_card(conn);
+      }
       const panel = this.focused;
       if (panel?.type == "channel" && panel.connection == conn) {
         const c = this.connections[conn];
@@ -1379,6 +1394,7 @@ export class App {
 
     panel.focus();
     this.focused = panel;
+    this.render_user_bar();
     // a reply that was in progress before a required-update reload
     if (panel.pending_reply) {
       this.show_reply(panel, panel.pending_reply);
@@ -1717,25 +1733,65 @@ export class App {
   // Opens the card for nick (on the focused panel's connection) beside
   // anchor; prefix is the chat line's, for someone the connection no
   // longer knows. Its box sends them a private message.
-  open_nick_card(anchor, nick, prefix) {
+  // opts.side is where it goes (popover.js place); opts.fill makes it as
+  // wide as the anchor (the user bar's).
+  open_nick_card(anchor, nick, prefix, opts = {}) {
     const panel = this.focused;
     const conn = panel && this.connections[panel.connection];
     if (!conn)
       return;
-    const wrap = document.createElement('DIV');
-    const vars = nick_card_vars(conn, panel.name, nick, prefix);
-    wrap.innerHTML = Template("nick_card", vars);
-    const card = wrap.firstElementChild;
-    const popover = open_popover(anchor, card, { class: "nick-card-popover" });
+    const card = this.build_nick_card(conn, panel.name, nick, prefix);
+    // the popover's 1px border on each side, so the whole of it is the
+    // anchor's width
+    const width = opts.fill ? `${anchor.getBoundingClientRect().width - 2}px` : "";
+    card.style.width = width;
+    const popover = open_popover(anchor, card, { class: "nick-card-popover", side: opts.side });
     if (!popover)
       return;
-    this.nick_card = { conn_id: conn.id, nick, el: card, popover, display_name: vars.display_name };
+    this.nick_card = {
+      conn_id: conn.id, nick, el: card, popover, panel_name: panel.name,
+      own: nick.toLowerCase() == conn.nick?.toLowerCase(),
+      width,
+      display_name: conn.meta(nick, "display-name") ?? "",
+    };
     // ask the server for their account, realname and away; the reply
     // fills the card in (fill_nick_card). A failed send leaves it as is.
     if (conn.isupport.WHOX)
       this.api.send_line(conn.id, whox_query(nick)).catch(() => {});
+    // not on touch, where the keyboard would cover the card
+    const input = card.querySelector('.nick-card-send input');
+    if (input && !this.touchstart)
+      input.focus();
+  }
 
+  // A nick card element for nick on conn, seen from the panel named
+  // panel_name, wired up: someone else's box sends them a private
+  // message; our own (when the server takes metadata) edits our profile.
+  build_nick_card(conn, panel_name, nick, prefix) {
+    const vars = nick_card_vars(conn, panel_name, nick, prefix);
+    vars.own = nick.toLowerCase() == conn.nick?.toLowerCase();
+    if (vars.own && conn.connected && conn.caps_enabled["draft/metadata-2"]) {
+      const profile = profile_vars(conn);
+      vars.edit = true;
+      vars.fields = profile.fields;
+      vars.has_avatar = profile.has_avatar;
+    }
+    const wrap = document.createElement('DIV');
+    wrap.innerHTML = Template("nick_card", vars);
+    const card = wrap.firstElementChild;
+
+    if (vars.edit) {
+      bind_profile(card, {
+        conn,
+        send_line: (id, line) => this.api.send_line(id, line),
+        upload: upload_image,
+        render: (force) => this.redraw_own_card(conn.id, force),
+      });
+      return card;
+    }
     const form = card.querySelector('.nick-card-send');
+    if (!form)
+      return card;
     const input = form.querySelector('input');
     const error = form.querySelector('.nick-card-error');
     form.addEventListener('submit', async (e) => {
@@ -1762,9 +1818,56 @@ export class App {
         form.requestSubmit();
       }
     });
-    // not on touch, where the keyboard would cover the card
-    if (!this.touchstart)
-      input.focus();
+    return card;
+  }
+
+  // Draws the user bar at the bottom of the left panel for the focused
+  // panel's connection (channel, private or status panel); empty for a
+  // panel without one (Highlights). A click opens our own card.
+  render_user_bar() {
+    const el = this.elem.user_bar;
+    const panel = this.focused;
+    const conn = panel?.connection && this.connections[panel.connection];
+    // no nick before the connection first registers
+    if (!conn?.nick) {
+      el.replaceChildren();
+      return;
+    }
+    const v = profile_vars(conn);
+    const status = v.fields.find((f) => f.key == "status").value;
+    v.status_text = !v.connected ? "Not connected"
+      : !v.supported ? ""
+      : status || "Set a status";
+    v.status_muted = !v.connected || !status;
+    el.innerHTML = Template("user_bar", v);
+    const bar = el.firstElementChild;
+    // anchored to #user-bar, which stays: the bar inside it is redrawn
+    // with every change, which would leave the card placed by nothing
+    const open = () => this.open_nick_card(el, conn.nick, null, { side: "above", fill: true });
+    bar.addEventListener("click", open);
+    bar.addEventListener("keydown", (e) => {
+      if (e.key == "Enter")
+        open();
+    });
+  }
+
+  // Redraws our own card, if it's open on connection conn_id (our metadata
+  // changed), keeping its WHOX rows; not while a field is being edited,
+  // unless force.
+  redraw_own_card(conn_id, force = false) {
+    const card = this.nick_card;
+    if (!card?.own || card.conn_id != conn_id || !card.el.isConnected)
+      return;
+    if (!force && card.el.contains(document.activeElement) && document.activeElement.tagName == "INPUT")
+      return;
+    const conn = this.connections[conn_id];
+    const el = this.build_nick_card(conn, card.panel_name, card.nick, null);
+    el.style.width = card.width;
+    card.el.replaceWith(el);
+    card.el = el;
+    if (card.whox)
+      this.fill_nick_card(conn_id, card.whox);
+    card.popover.position();
   }
 
   // Fills in the open nick card from info, a WHOX reply (nick-card.js
@@ -1775,15 +1878,16 @@ export class App {
     if (!card || card.conn_id != conn_id || !card.el.isConnected
         || card.nick.toLowerCase() != info.nick.toLowerCase())
       return;
+    card.whox = info;
     const rows = card.el.querySelector('.nick-card-whox');
     const realname = realname_shown(info.realname,
       { nick: info.nick, user: info.user, display_name: card.display_name }) ? info.realname : null;
     rows.innerHTML = Template("nick_card_whox", { ...info, realname });
     let userhost = card.el.querySelector('.nick-card-userhost');
     if (!userhost) {
-      userhost = document.createElement('DIV');
+      userhost = document.createElement('SPAN');
       userhost.className = "nick-card-userhost";
-      rows.after(userhost);
+      card.el.querySelector('.nick-card-name').append(userhost);
     }
     userhost.textContent = `${info.user}@${info.host}`;
     card.popover.position();
@@ -1823,28 +1927,7 @@ export class App {
   // or no answer within ms).
   avatar_confirmed(id, link, ms = 10000) {
     const conn = this.connections[id];
-    if (!conn)
-      return Promise.resolve("");
-    return new Promise((resolve) => {
-      const finish = (error) => {
-        clearTimeout(timer);
-        conn.removeEventListener("metadata", on_meta);
-        conn.removeEventListener("metadata:fail", on_fail);
-        resolve(error);
-      };
-      const on_meta = (e) => {
-        const [, target, key] = e.detail;
-        if (key == "avatar" && target == conn.nick && (conn.meta(conn.nick, "avatar") ?? null) == link)
-          finish("");
-      };
-      const on_fail = (e) => {
-        const params = e.detail[1].Params;
-        finish(params[params.length - 1] || "The server refused the avatar");
-      };
-      const timer = setTimeout(() => finish("The server didn't answer; see the status panel"), ms);
-      conn.addEventListener("metadata", on_meta);
-      conn.addEventListener("metadata:fail", on_fail);
-    });
+    return conn ? meta_confirmed(conn, "avatar", link, ms) : Promise.resolve("");
   }
 
   // Sets (link) or removes (null) our avatar on connection id: as a

@@ -31,6 +31,12 @@ export function parse_whox(params) {
   };
 }
 
+// A color (metadata key) we'll use, or null: only #rgb or #rrggbb, since it
+// goes in a style attribute.
+export function valid_color(value) {
+  return typeof value == "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : null;
+}
+
 // A homepage (metadata key) as the card shows it: a link only for http and
 // https, its text without the scheme or a trailing slash; anything else
 // (irc://, javascript:, not a URL) as plain text, href null.
@@ -68,14 +74,17 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
   const url = conn.meta(nick, "avatar");
   const channel = conn.is_channel(panel_name) ? conn.channel(panel_name) : null;
   const sigils = channel ? conn.nicks(channel)[nick] : "";
-  // IRCv3 metadata keys (not color: it would clash with our nick colours)
+  // IRCv3 metadata keys (color only for the band, never the nick colour)
   const display_name = conn.meta(nick, "display-name") ?? "";
   const homepage = conn.meta(nick, "homepage");
+  const color = string_to_color(color_seed({ Name: nick, User: user }));
 
   return {
     nick,
     initial: avatar_initial(nick),
-    color: string_to_color(color_seed({ Name: nick, User: user })),
+    color,
+    // their color key, else their nick colour
+    band: valid_color(conn.meta(nick, "color")) ?? color,
     avatar: url ? avatar_src(url, 128) : "",  // shown at 64px
     badge: BADGES[sigils?.[0]] ?? "",
     userhost: user && host ? `${user}@${host}` : "",
