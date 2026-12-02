@@ -235,6 +235,7 @@ export class Connection extends EventTarget {
 
       if (old == this.nick) {
         this.nick = nick;
+        this.#fire("nick", this.id, old, nick);
         this.#fire("status:raw", this.id, message);
         this.channels.forEach((channel) => {
           channel.rename_nick(old, nick);

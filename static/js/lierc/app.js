@@ -423,6 +423,17 @@ export class App {
       this.set_connected(id, connected);
     }
 
+    // our nick changed: the user bar, and our card if it's open
+    connection.on("nick", (conn) => {
+      if (this.focused?.connection == conn)
+        this.render_user_bar();
+      const card = this.nick_card;
+      if (card?.own && card.conn_id == conn) {
+        card.nick = this.connections[conn].nick;
+        this.redraw_own_card(conn);
+      }
+    });
+
     connection.on("caps", (conn) => {
       this.update_can_react(conn);
       if (this.focused?.connection == conn)
@@ -1693,6 +1704,7 @@ export class App {
         send_line: (id, line) => this.api.send_line(id, line),
         upload: upload_image,
         render: (force) => this.redraw_own_card(conn.id, force),
+        current: () => this.nick_card?.el,
       });
       return card;
     }

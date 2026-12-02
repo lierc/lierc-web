@@ -73,25 +73,95 @@ export function meta_confirmed(conn, key, value, ms = 10000) {
   });
 }
 
-// Wires our own editable nick card el (Template "nick_card", v.edit) for conn: a click (or
-// Enter) on a row edits it in place, Enter or leaving it saves, Escape
-// cancels, empty clears; the band's pencil icon (on hover) opens the colour picker;
-// the avatar opens a menu (Change avatar, Remove avatar), or with none set
-// the file picker; the band's reset icon removes the color. Each save sends the METADATA
-// line (send_line) and waits for the server; a refusal or timeout shows
-// under the row. render(force) redraws the card; force even while a row is
-// being edited.
-export function bind_profile(el, { conn, send_line, upload, render }) {
+// The server's refusals of a nick change, the nick asked for second: bad
+// (432), in use (433, 437), and those servers outside the RFCs send (435
+// banned in a channel, 438 changed too recently)
+const NICK_REFUSALS = ["432", "433", "435", "437", "438"];
+
+// Waits for the server to give us nick on conn: "" when our NICK comes
+// back, else why not (a refusal's text, or no answer within ms).
+export function nick_confirmed(conn, nick, ms = 10000) {
+  const want = nick.toLowerCase();
+  return new Promise((resolve) => {
+    const finish = (error) => {
+      clearTimeout(timer);
+      conn.removeEventListener("nick", on_nick);
+      conn.removeEventListener("status", on_status);
+      resolve(error);
+    };
+    const on_nick = (e) => {
+      if (e.detail[2].toLowerCase() == want)
+        finish("");
+    };
+    const on_status = (e) => {
+      const m = e.detail[1];
+      if (NICK_REFUSALS.includes(String(m.Command)) && String(m.Params[1] ?? "").toLowerCase() == want)
+        finish(m.Params[m.Params.length - 1] || "The server refused it");
+    };
+    const timer = setTimeout(() => finish("The server didn't answer; see the status panel"), ms);
+    conn.addEventListener("nick", on_nick);
+    conn.addEventListener("status", on_status);
+  });
+}
+
+// Wires our own editable nick card el (Template "nick_card", v.edit) for
+// conn: a click (or Enter) on a row, or on our nick (which sends NICK),
+// edits it in place; Enter or leaving it saves, Escape cancels, empty
+// clears. The band's pencil icon (on hover) opens the colour picker; the
+// avatar opens a menu (Change avatar, Remove avatar), or with none set the
+// file picker; the band's reset icon removes the color. Each save sends
+// the line (send_line) and waits for the server; a refusal or timeout
+// shows under the field. render(force) redraws the card (a new element;
+// current() is the one on the page); force even while a field is being
+// edited.
+export function bind_profile(el, { conn, send_line, upload, render, current = () => el }) {
   if (!el.matches(".editable") && !el.querySelector(".editable"))
     return;
-  const error_el = (key) => el.querySelector(`.profile-error[data-key="${key}"]`);
+  // in the card on the page now: a save redraws it (render) before the
+  // server answers, which replaces el
+  const error_el = (key) => current()?.querySelector(`.profile-error[data-key="${key}"]`)
+    ?? document.createElement("P");
+
+  // our nick: NICK, then wait for the server to give it to us (liercd
+  // saves a nick we asked for once it does)
+  const save_nick = async (value) => {
+    const error = error_el("nick");
+    if (!value || value == conn.nick)
+      return;
+    if (/\s/.test(value)) {
+      error.textContent = "Nicknames can't contain spaces";
+      return;
+    }
+    error.textContent = "Changing…";
+    // listening first: the answer can arrive before the send returns
+    const answer = nick_confirmed(conn, value);
+    let res;
+    try {
+      res = await send_line(conn.id, `NICK ${value}`);
+    }
+    catch (e) {
+      res = { ok: false, error: "Couldn't reach the server" };
+    }
+    if (!res.ok) {
+      error.textContent = res.status == 409 ? "Not connected" : res.error || `Couldn't change it (${res.status})`;
+      return;
+    }
+    // the nick event redraws the card on success
+    const failed = await answer;
+    if (failed && error.isConnected)
+      error.textContent = failed;
+  };
 
   const save = async (key, value) => {
     value = (value ?? "").trim();
+    if (key == "nick")
+      return save_nick(value);
     const error = error_el(key);
     if (value == (conn.meta(conn.nick, key) ?? ""))
       return;
     error.textContent = "Saving…";
+    // listening first: the answer can arrive before the send returns
+    const answer = meta_confirmed(conn, key, value);
     let res;
     try {
       res = await send_line(conn.id, metadata_line(key, value));
@@ -103,8 +173,8 @@ export function bind_profile(el, { conn, send_line, upload, render }) {
       error.textContent = res.status == 409 ? "Not connected" : res.error || `Couldn't save it (${res.status})`;
       return;
     }
-    // the metadata event redraws the section on success
-    const failed = await meta_confirmed(conn, key, value);
+    // the metadata event redraws the card on success
+    const failed = await answer;
     if (failed && error.isConnected)
       error.textContent = failed;
   };
@@ -115,7 +185,7 @@ export function bind_profile(el, { conn, send_line, upload, render }) {
       return;
     const input = document.createElement("INPUT");
     input.type = "text";
-    input.value = conn.meta(conn.nick, key) ?? "";
+    input.value = key == "nick" ? conn.nick : conn.meta(conn.nick, key) ?? "";
     row.replaceChildren(input);
     input.focus();
     let done = false;
@@ -144,7 +214,7 @@ export function bind_profile(el, { conn, send_line, upload, render }) {
     input.addEventListener("blur", () => finish(true));
   };
 
-  el.querySelectorAll(".profile-row").forEach((row) => {
+  el.querySelectorAll(".profile-row, .profile-nick").forEach((row) => {
     // not the clicks on its own inputs (the colour picker's click() bubbles)
     row.addEventListener("click", (e) => {
       if (e.target.tagName != "INPUT")

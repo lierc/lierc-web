@@ -2667,6 +2667,29 @@ p.note {
 .nick-card.editable {
   position: relative;
 
+  /* our nick: edited in place, sending NICK */
+  & .profile-nick {
+    cursor: pointer;
+    border-radius: 4px;
+    margin: 0 -4px;
+    padding: 0 4px;
+
+    &:hover {
+      background: var(--popup-surface);
+    }
+
+    &:has(input) {
+      flex: 1;
+    }
+
+    & input {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      padding: 0 4px;
+    }
+  }
+
   /* our avatar: darkened with a pencil on hover, as Discord's */
   & .nick-card-avatar {
     cursor: pointer;
