@@ -638,8 +638,14 @@ export const UIEvents = function(app) {
     e.clipboardData.setData('Text', lines.join("\n"));
   });
 
+  // A paste into the message box, or with nothing to type in focused, goes
+  // in the message box (an image is uploaded); one into any other field (our
+  // card's, a card's message box, the switcher) is the browser's.
   document.addEventListener('paste', async (e) => {
     if (app.overlayed())
+      return;
+    const field = e.target.closest?.('input, textarea, [contenteditable="true"]');
+    if (field && !field.closest('#input'))
       return;
 
     e.preventDefault();
