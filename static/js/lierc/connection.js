@@ -29,6 +29,33 @@ export class Connection extends EventTarget {
     this.hosts = {};
     // IRCv3 metadata (avatars) by target, a nick or a lowercased channel
     this.metadata = {};
+    // each nick's flags from WHO replies and AWAY lines: {away, bot,
+    // registered}, only for nicks with one set (flags_of)
+    this.flags = {};
+    // /who replies this tab asked for: shown in the status panel until
+    // their 315 (liercd's own and the replay's never are)
+    this.#who_pending = 0;
+  }
+
+  #who_pending;
+
+  // nick's flags: away, bot, registered (all false when unknown)
+  flags_of(nick) {
+    return { away: false, bot: false, registered: false, ...this.flags[nick] };
+  }
+
+  // this tab sent a WHO (a typed /who): show its replies
+  who_sent() {
+    this.#who_pending++;
+  }
+
+  #set_flags(nick, flags) {
+    const f = { ...this.flags_of(nick), ...flags };
+    if (f.away || f.bot || f.registered)
+      this.flags[nick] = f;
+    else
+      delete this.flags[nick];
+    this.#fire("presence", this.id, nick);
   }
 
   user_of(nick) {
@@ -81,6 +108,7 @@ export class Connection extends EventTarget {
     delete this.users[nick];
     delete this.hosts[nick];
     delete this.metadata[nick];
+    delete this.flags[nick];
   }
 
   #set_meta(target, key, value) {
@@ -226,12 +254,15 @@ export class Connection extends EventTarget {
       const old = message.Prefix.Name;
       const nick = message.Params[0];
 
-      for (const map of [this.users, this.hosts, this.metadata]) {
+      for (const map of [this.users, this.hosts, this.metadata, this.flags]) {
         if (old in map) {
           map[nick] = map[old];
           delete map[old];
         }
       }
+      // the new nick may not be registered to them
+      if (this.flags[nick]?.registered)
+        this.#set_flags(nick, { registered: false });
 
       if (old == this.nick) {
         this.nick = nick;
@@ -309,6 +340,7 @@ export class Connection extends EventTarget {
       delete this.users[nick];
       delete this.hosts[nick];
       delete this.metadata[nick];
+      delete this.flags[nick];
       break;
     }
 
@@ -553,9 +585,41 @@ export class Connection extends EventTarget {
       break;
     }
 
-    // End of WHO: it only marks the end of a listing, whose replies
-    // (a plain /who's 352s) show on their own
+    // a WHO reply (liercd's after joining, the replay's, a /who):
+    // <me> <channel> <user> <host> <server> <nick> <flags> :<hops> <name>.
+    // Its flags: G away, B bot, r registered. Shown only for a /who this
+    // tab sent.
+    case "352": {
+      const [, , user, host, , nick, flags = ""] = message.Params;
+      if (nick && this.#knows(nick)) {
+        if (user)
+          this.users[nick] = user;
+        if (host)
+          this.hosts[nick] = host;
+        this.#set_flags(nick, {
+          away: flags.startsWith("G"),
+          bot: flags.includes("B"),
+          registered: flags.includes("r"),
+        });
+      }
+      if (this.#who_pending > 0)
+        this.#fire("status", this.id, message);
+      break;
+    }
+
+    // End of WHO: shown only to end a /who this tab sent
     case "315":
+      if (this.#who_pending > 0) {
+        this.#who_pending--;
+        this.#fire("status", this.id, message);
+      }
+      break;
+
+    // away-notify: with a message, away; bare (Params null, as the
+    // stream sends an empty list), back. Never shown.
+    case "AWAY":
+      if (this.#knows(message.Prefix.Name))
+        this.#set_flags(message.Prefix.Name, { away: (message.Params?.length ?? 0) > 0 });
       break;
 
     case "PING":
@@ -607,6 +671,8 @@ export class Connection extends EventTarget {
     this.users = {};
     this.hosts = {};
     this.metadata = {};
+    this.flags = {};
+    this.#who_pending = 0;
     this.#fire("caps", this.id);
   }
 

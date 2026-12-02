@@ -532,6 +532,9 @@ export const UIEvents = function(app) {
       }
     }
 
+    // a /who's replies show in the status panel (connection.js)
+    if (send.some((line) => /^WHO\b/i.test(line)))
+      connection.who_sent();
     sendlines(send);
     app.send_stop_typing(panel);
   }

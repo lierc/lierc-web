@@ -958,6 +958,40 @@ ul.channel-controls li a:hover {
     }
   }
 
+  /* away (WHO, away-notify): dimmed, "Away" in the row's tooltip */
+  & ul li.away {
+    & .nick-avatar,
+    & a {
+      opacity: 0.5;
+    }
+  }
+
+  /* after the nick: the check for a registered nick, a bot tag */
+  & .nick-list-marks {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  & .nick-list-verified {
+    font-size: calc(11px * var(--text-scale));
+    color: var(--link);
+  }
+
+  & .nick-list-bot {
+    font-size: calc(10px * var(--text-scale));
+    line-height: 1;
+    padding: 1px 4px;
+    border: 1px solid var(--meta-border);
+    border-radius: 6px;
+    color: var(--meta-text);
+  }
+
   /* the member count, set by Panel.update_nicks */
   & ul[data-count]::after {
     content: attr(data-count);

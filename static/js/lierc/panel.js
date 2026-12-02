@@ -162,9 +162,14 @@ export class Panel {
   update_nicks(nicks, conn) {
     const sorted = Object.keys(nicks).map((nick) => {
       const url = conn?.meta(nick, "avatar");
+      const f = conn?.flags_of(nick) ?? {};
       return {
         nick: nick,
         sigil: nicks[nick],
+        away: !!f.away,
+        bot: !!f.bot,
+        registered: !!f.registered,
+        flags: `${f.away ? "G" : ""}${f.bot ? "B" : ""}${f.registered ? "r" : ""}`,
         key: `${nick_rank(nicks[nick])}${nick.toLowerCase()}`,
         avatar: url ? avatar_src(url) : "",
         color: string_to_color(color_seed({ Name: nick, User: conn?.user_of(nick) })),
@@ -196,6 +201,20 @@ export class Panel {
           li.replaceChild(fresh.querySelector('.nick-avatar'), li.querySelector('.nick-avatar'));
           li.setAttribute('data-avatar', row.avatar);
           li.setAttribute('data-color', row.color);
+        }
+        // away, bot or registered changed: the row's class, tooltip and
+        // marks
+        if (li.getAttribute('data-flags') != row.flags) {
+          const tmp = document.createElement('template');
+          tmp.innerHTML = Template('nick', { ...row, order: key });
+          const fresh = tmp.content.firstElementChild;
+          li.replaceChild(fresh.querySelector('.nick-list-marks'), li.querySelector('.nick-list-marks'));
+          li.classList.toggle('away', row.away);
+          if (row.away)
+            li.title = "Away";
+          else
+            li.removeAttribute('title');
+          li.setAttribute('data-flags', row.flags);
         }
         const a = li.querySelector('a');
         if (a.getAttribute('data-nick-order') != key) {

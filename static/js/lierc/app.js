@@ -423,6 +423,25 @@ export class App {
       this.set_connected(id, connected);
     }
 
+    // someone's away, bot or registered flag changed (a WHO reply, an
+    // AWAY): the focused channel's nick list, once per frame (a channel's
+    // WHO is a reply per member)
+    connection.on("presence", (conn) => {
+      const panel = this.focused;
+      if (panel?.type != "channel" || panel.connection != conn || this.presence_redraw)
+        return;
+      this.presence_redraw = requestAnimationFrame(() => {
+        this.presence_redraw = null;
+        const focused = this.focused;
+        if (focused?.type != "channel")
+          return;
+        const c = this.connections[focused.connection];
+        const channel = c?.channel(focused.name);
+        if (channel)
+          focused.update_nicks(c.nicks(channel), c);
+      });
+    });
+
     // our nick changed: the user bar, and our card if it's open
     connection.on("nick", (conn) => {
       if (this.focused?.connection == conn)
@@ -1135,9 +1154,11 @@ export class App {
       this.fill_missed(stream, stream.last_id);
   }
 
+  // only to a channel or a person: a status panel's name is the network's
+  // (it would go to a nick of that name, and its 401 has no panel)
   async maybe_send_typing(panel, c) {
     const conn = this.connections[panel.connection];
-    if (!conn.caps_enabled["message-tags"])
+    if (!conn.caps_enabled["message-tags"] || (panel.type != "channel" && panel.type != "private"))
       return;
 
     if (!panel.should_send_typing(c))
@@ -1161,7 +1182,7 @@ export class App {
 
   async send_stop_typing(panel) {
     const conn = this.connections[panel.connection];
-    if (!conn.caps_enabled["message-tags"])
+    if (!conn.caps_enabled["message-tags"] || (panel.type != "channel" && panel.type != "private"))
       return;
 
     const tag = "@+typing=done"

@@ -62,6 +62,10 @@ const profile_row = (f) => html`<div class="profile-field">
   <p class="profile-error" data-key="${f.key}"></p>
 </div>`;
 
+// a nick list row's marks after the nick: the check for a registered nick,
+// a tag for a bot
+const nick_marks = (v) => html`<span class="nick-list-marks">${v.registered ? html`<span class="nick-list-verified fa-solid fa-circle-check" title="Registered nick" aria-label="Registered nick"></span>` : ""}${v.bot ? html`<span class="nick-list-bot">bot</span>` : ""}</span>`;
+
 const templates = {
   // Add a network, or Edit network (v.edit): in Edit, Save saves every
   // field and Save & Reconnect saves them and reconnects
@@ -385,7 +389,9 @@ const templates = {
   nav_item: (v) => html`<li data-panel-id="${v.id}"><span class="nav-icon ${v.icon}" aria-hidden="true"></span><a class="panel-name">${v.name}</a><span class="nav-badge"></span>${
     v.editable ? html`<a class="fa-solid fa-pencil edit edit-panel" title="Edit"></a>` : ""}</li>`,
 
-  nick: (v) => html`<li data-avatar="${v.avatar}" data-color="${v.color}"><span class="nick-avatar" style="background-color: ${v.color}" data-initial="${v.initial}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span><a class="nick-list-nick" data-nick="${v.nick}" data-nick-order="${v.order}">${v.sigil}${v.nick}</a></li>`,
+  // a nick list row; away dims it (its tooltip "Away"), a registered nick
+  // gets the check, a bot a tag (WHO flags, connection.js flags_of)
+  nick: (v) => html`<li data-avatar="${v.avatar}" data-color="${v.color}" data-flags="${v.flags}"${v.away ? html` class="away" title="Away"` : ""}><span class="nick-avatar" style="background-color: ${v.color}" data-initial="${v.initial}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span><a class="nick-list-nick" data-nick="${v.nick}" data-nick-order="${v.order}">${v.sigil}${v.nick}</a>${nick_marks(v)}</li>`,
 
   // the card a click on a nick opens (nick-card.js gives its variables).
   // Our own (v.own) has no message box; v.edit makes its fields editable
@@ -402,12 +408,12 @@ const templates = {
     </div>` : ""}
     ${v.edit ? html`<input type="file" accept="image/*" hidden>` : ""}
     <div class="nick-card-body">
-      <div class="nick-card-name"><span${v.userhost ? html` title="${v.userhost}"` : ""}${v.edit ? html` class="profile-nick" data-key="nick" role="button" tabindex="0"` : ""}>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}${v.bot ? html`<span class="nick-card-badge">Bot</span>` : ""}</div>
+      <div class="nick-card-name"><span${v.userhost ? html` title="${v.userhost}"` : ""}${v.edit ? html` class="profile-nick" data-key="nick" role="button" tabindex="0"` : ""}>${v.nick}</span>${v.registered ? html`<span class="nick-card-verified fa-solid fa-circle-check" title="Registered nick" role="img" aria-label="Registered nick"></span>` : ""}${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}${v.bot ? html`<span class="nick-card-badge">Bot</span>` : ""}</div>
       ${v.edit ? html`<p class="profile-error" data-key="nick"></p><p class="profile-error" data-key="avatar"></p><p class="profile-error" data-key="color"></p>${each(v.fields.filter((f) => f.key != "color"), (f) => profile_row(f))}` : html`
       ${v.display_name || v.pronouns ? html`<div class="nick-card-ident">${[v.display_name, v.pronouns].filter((s) => s).join(" · ")}</div>` : ""}
       ${v.homepage ? html`<div class="nick-card-homepage">${v.homepage.href ? html`<a href="${v.homepage.href}" target="_blank" rel="noopener noreferrer">${v.homepage.text}</a>` : v.homepage.text}</div>` : ""}
       ${v.status ? html`<div class="nick-card-status">“${v.status}”</div>` : ""}`}
-      <div class="nick-card-whox"></div>
+      <div class="nick-card-whox">${v.away ? html`<div class="nick-card-away">Away</div>` : ""}</div>
       ${v.shared.length ? html`<div class="nick-card-shared">In ${v.shared.join(", ")}</div>` : ""}
       ${v.own ? "" : html`<form class="nick-card-send">
         <input name="text" type="text" placeholder="Message ${v.nick}" autocomplete="off">

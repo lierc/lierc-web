@@ -76,6 +76,9 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
   const display_name = conn.meta(nick, "display-name") ?? "";
   const homepage = conn.meta(nick, "homepage");
   const color = string_to_color(color_seed({ Name: nick, User: user }));
+  // away and registered from what we know already (WHO replies, AWAY);
+  // the card's own WHOX refines them
+  const flags = conn.flags_of?.(nick) ?? {};
   // the channels we share; not the one the card is in when it's the only
   // one, which says nothing new
   let shared = conn.channels.filter((c) => c.nicks.includes(nick)).map((c) => c.name);
@@ -98,5 +101,7 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
     status: conn.meta(nick, "status") ?? "",
     homepage: homepage ? homepage_link(homepage) : null,
     bot: !!conn.meta(nick, "bot"),
+    away: !!flags.away,
+    registered: !!flags.registered,
   };
 }
