@@ -1835,6 +1835,10 @@ ol.no-reply li.message .message-reply {
 
 /* ===== Input and footer ===== */
 
+/* as much room above the input box as the typing line leaves below it
+   (#input-box's 5px margin plus this; the line's 1em plus its 5px), and a
+   line along the top that the user bar's continues (app.js
+   align_user_bar) */
 #foot {
   display: flex;
   flex-shrink: 0;
@@ -1843,6 +1847,8 @@ ol.no-reply li.message .message-reply {
   flex-wrap: wrap;
   margin: 0;
   padding: 0;
+  padding-top: calc(12px * var(--text-scale));
+  border-top: 1px solid var(--input-border);
   right: 0px;
   bottom: 0px;
   position: relative;
@@ -2564,10 +2570,11 @@ p.note {
   display: flex;
   align-items: center;
   gap: 10px;
-  /* the title area's (.flex-wrap-left header h1), so the avatar starts
-     where the title does; the bottom so the avatar is centred on the
-     input box (app.js align_user_bar) */
-  padding: 8px 16px var(--user-bar-pad-bottom, 8px);
+  /* 16px at the sides, as the title area (.flex-wrap-left header h1), so
+     the avatar starts where the title does; top and bottom so the bar is
+     as tall as the input area and the avatar centred on the input box
+     (app.js align_user_bar) */
+  padding: var(--user-bar-pad-top, 8px) 16px var(--user-bar-pad-bottom, 8px);
   cursor: pointer;
 
   @media (max-width: 800px) {

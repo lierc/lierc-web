@@ -1759,16 +1759,19 @@ export class App {
     this.align_user_bar();
   }
 
-  // Pads the user bar at the bottom so its avatar's vertical centre is the
-  // input box's: the input area's height comes from font metrics, which
-  // differ by browser and text size. Measured only with the input empty,
-  // so a message of several lines doesn't move it; not in the narrow
-  // layout, where the left panel covers the input.
+  // Pads the user bar so its top edge is the input area's (#foot's, whose
+  // top border its own continues) and its avatar's vertical centre the
+  // input box's: their heights come from font metrics, which differ by
+  // browser and text size. Measured only with the input empty, so a
+  // message of several lines doesn't move it; not in the narrow layout,
+  // where the left panel covers the input.
   align_user_bar() {
     const bar = this.elem.user_bar;
+    const foot = document.getElementById('foot');
     const box = document.getElementById('input-box');
     const avatar = bar.querySelector('.user-bar-avatar');
     if (this.narrow.matches || !box?.offsetHeight || !avatar) {
+      bar.style.removeProperty('--user-bar-pad-top');
       bar.style.removeProperty('--user-bar-pad-bottom');
       return;
     }
@@ -1777,9 +1780,14 @@ export class App {
     // the avatar is centred in its row, which the nick and status can make
     // taller than it
     const row = Math.max(avatar.offsetHeight, bar.querySelector('.user-bar-text').offsetHeight);
+    const f = foot.getBoundingClientRect();
     const b = box.getBoundingClientRect();
-    const pad = bar.getBoundingClientRect().bottom - (b.top + b.height / 2) - row / 2;
-    bar.style.setProperty('--user-bar-pad-bottom', `${Math.max(0, pad)}px`);
+    const bottom = bar.getBoundingClientRect().bottom;
+    const border = parseFloat(getComputedStyle(bar).borderTopWidth) || 0;
+    const pad_bottom = Math.max(0, bottom - (b.top + b.height / 2) - row / 2);
+    const pad_top = Math.max(0, bottom - f.top - border - row - pad_bottom);
+    bar.style.setProperty('--user-bar-pad-top', `${pad_top}px`);
+    bar.style.setProperty('--user-bar-pad-bottom', `${pad_bottom}px`);
   }
 
   // Redraws our own card, if it's open on connection conn_id (our metadata
