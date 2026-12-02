@@ -7,7 +7,7 @@ import { prefill, summary } from "./reply.js";
 import { Emoji } from "./emoji.js";
 import { Favicon, favicon_state } from "./favicon.js";
 import { NETWORKS, network_for } from "./networks.js";
-import { nick_card_vars, realname_shown, whox_query } from "./nick-card.js";
+import { account_mark, nick_card_vars, whox_query } from "./nick-card.js";
 import { share_url } from "./join-link.js";
 import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
@@ -75,7 +75,7 @@ export class App {
     this.focused = null;
     this.last_panel_id = null;
     // the nick card last opened ({conn_id, nick, el, popover, panel_name,
-    // own, width, display_name, whox}), for its WHOX reply and, our own,
+    // own, width, whox}), for its WHOX reply and, our own,
     // redraws
     this.nick_card = null;
     // unsent input saved by a reload for a required update, given back to
@@ -1669,9 +1669,8 @@ export class App {
       conn_id: conn.id, nick, el: card, popover, panel_name: panel.name,
       own: nick.toLowerCase() == conn.nick?.toLowerCase(),
       width,
-      display_name: conn.meta(nick, "display-name") ?? "",
     };
-    // ask the server for their account, realname and away; the reply
+    // ask the server for their account and away; the reply
     // fills the card in (fill_nick_card). A failed send leaves it as is.
     if (conn.isupport.WHOX)
       this.api.send_line(conn.id, whox_query(nick)).catch(() => {});
@@ -1830,21 +1829,27 @@ export class App {
       return;
     card.whox = info;
     const rows = card.el.querySelector('.nick-card-whox');
-    const realname = realname_shown(info.realname,
-      { nick: info.nick, user: info.user, display_name: card.display_name }) ? info.realname : null;
-    rows.innerHTML = Template("nick_card_whox", { ...info, realname });
+    rows.innerHTML = Template("nick_card_whox", info);
     // user@host is the nick's tooltip
     card.el.querySelector('.nick-card-name > span').title = `${info.user}@${info.host}`;
-    // logged in to an account: a verified icon after the nick, the account
-    // in its tooltip
-    card.el.querySelector('.nick-card-verified')?.remove();
-    if (info.account) {
+    // logged in to an account: a verified icon after the nick when it's the
+    // account (its name in the tooltip), else the account's name under it
+    card.el.querySelectorAll('.nick-card-verified, .nick-card-account').forEach((e) => e.remove());
+    const mark = account_mark(info.nick, info.account);
+    const after = card.el.querySelector('.nick-card-name > span');
+    if (mark.verified) {
       const icon = document.createElement('SPAN');
       icon.className = "nick-card-verified fa-solid fa-circle-check";
       icon.title = `Logged in as ${info.account}`;
       icon.setAttribute('role', 'img');
       icon.setAttribute('aria-label', icon.title);
-      card.el.querySelector('.nick-card-name > span').after(icon);
+      after.after(icon);
+    }
+    else if (mark.label) {
+      const label = document.createElement('DIV');
+      label.className = "nick-card-account";
+      label.textContent = mark.label;
+      card.el.querySelector('.nick-card-name').after(label);
     }
     card.popover.position();
   }

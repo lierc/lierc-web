@@ -429,8 +429,7 @@ const templates = {
 
   // the card's rows from its WHOX reply (nick-card.js parse_whox), filled
   // in once the reply comes
-  nick_card_whox: (v) => html`${v.realname ? html`<div class="nick-card-realname">${v.realname}</div>` : ""}${
-    v.away ? html`<div class="nick-card-away">Away</div>` : ""}`,
+  nick_card_whox: (v) => html`${v.away ? html`<div class="nick-card-away">Away</div>` : ""}`,
 };
 
 export const Template = (name, vars = {}) => escape(templates[name](vars));

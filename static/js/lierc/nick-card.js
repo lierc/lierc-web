@@ -4,10 +4,10 @@ import { avatar_src, avatar_initial } from "./avatar.js";
 // A mode prefix's name, for the card's badge
 const BADGES = { "~": "Owner", "&": "Admin", "@": "Op", "%": "Half-op", "+": "Voice" };
 
-// The fields the card asks for with WHOX: username, host, nick, flags,
-// account and realname. A reply lists them in WHOX's own fixed order
-// (t c u i h s n f d l a o r), whatever order they're asked in.
-const WHOX_FIELDS = "nuhfar";
+// The fields the card asks for with WHOX: username, host, nick, flags and
+// account. A reply lists them in WHOX's own fixed order (t c u i h s n f d
+// l a o r), whatever order they're asked in.
+const WHOX_FIELDS = "nuhfa";
 
 // The WHOX query a card sends for nick (only where ISUPPORT has WHOX).
 export function whox_query(nick) {
@@ -15,19 +15,18 @@ export function whox_query(nick) {
 }
 
 // A 354 reply to whox_query, from its params: [me, user, host, nick,
-// flags, account, realname]. null for any other shape (a WHOX query typed
-// by hand). Account 0 is none; flags starting with G is away.
+// flags, account]. null for any other shape (a WHOX query typed by hand).
+// Account 0 is none; flags starting with G is away.
 export function parse_whox(params) {
-  if (params.length != 7)
+  if (params.length != 6)
     return null;
-  const [, user, host, nick, flags, account, realname] = params;
+  const [, user, host, nick, flags, account] = params;
   return {
     user,
     host,
     nick,
     away: flags.startsWith("G"),
     account: account == "0" ? null : account,
-    realname: realname || null,
   };
 }
 
@@ -53,15 +52,14 @@ export function homepage_link(value) {
   return { href: value, text: value.replace(/^https?:\/\//i, "").replace(/\/$/, "") };
 }
 
-// Whether the card shows a WHOX realname: not when it repeats the nick, the
-// username (~ dropped) or the display name, as every relaychat user's does
-// (liercd sets it to their username).
-export function realname_shown(realname, { nick, user, display_name }) {
-  if (!realname)
-    return false;
-  const r = realname.toLowerCase();
-  return ![nick, user?.replace(/^~/, ""), display_name]
-    .some((v) => v && v.toLowerCase() == r);
+// How the card marks nick's account (null: not logged in): a verified badge
+// when it is the nick (ignoring case), else the account's name under it.
+export function account_mark(nick, account) {
+  if (!account)
+    return { verified: false, label: null };
+  if (account.toLowerCase() == nick.toLowerCase())
+    return { verified: true, label: null };
+  return { verified: false, label: `account: ${account}` };
 }
 
 // The nick card's template variables for nick on connection conn, from

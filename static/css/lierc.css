@@ -2491,7 +2491,7 @@ p.note {
       align-self: center;
     }
 
-    /* logged in to an account (its name in the tooltip) */
+    /* logged in to the account that is the nick (its name in the tooltip) */
     & .nick-card-verified {
       align-self: center;
       margin-left: -4px;
@@ -2527,6 +2527,14 @@ p.note {
     overflow-wrap: anywhere;
   }
 
+  /* logged in to an account other than the nick: its name under it */
+  & .nick-card-account {
+    margin-top: 2px;
+    font-size: calc(13px * var(--text-scale));
+    color: var(--popup-muted);
+    overflow-wrap: anywhere;
+  }
+
   /* the status has room around it */
   & .nick-card-status {
     font-style: italic;
@@ -2534,13 +2542,6 @@ p.note {
   }
 
   /* from the card's WHOX reply */
-  & .nick-card-realname {
-    margin-top: 2px;
-    font-size: calc(14px * var(--text-scale));
-    color: var(--popup-text);
-    overflow-wrap: anywhere;
-  }
-
   & .nick-card-away,
   & .nick-card-shared {
     margin-top: 4px;
