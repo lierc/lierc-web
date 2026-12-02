@@ -402,7 +402,7 @@ const templates = {
     </div>` : ""}
     ${v.edit ? html`<input type="file" accept="image/*" hidden>` : ""}
     <div class="nick-card-body">
-      <div class="nick-card-name"><span>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}${v.bot ? html`<span class="nick-card-badge">Bot</span>` : ""}${v.userhost ? html`<span class="nick-card-userhost">${v.userhost}</span>` : ""}</div>
+      <div class="nick-card-name"><span${v.userhost ? html` title="${v.userhost}"` : ""}>${v.nick}</span>${v.badge ? html`<span class="nick-card-badge">${v.badge}</span>` : ""}${v.bot ? html`<span class="nick-card-badge">Bot</span>` : ""}</div>
       ${v.edit ? html`<p class="profile-error" data-key="avatar"></p><p class="profile-error" data-key="color"></p>${each(v.fields.filter((f) => f.key != "color"), (f) => profile_row(f))}` : html`
       ${v.display_name || v.pronouns ? html`<div class="nick-card-ident">${[v.display_name, v.pronouns].filter((s) => s).join(" · ")}</div>` : ""}
       ${v.status ? html`<div class="nick-card-status">“${v.status}”</div>` : ""}

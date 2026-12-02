@@ -2441,9 +2441,7 @@ p.note {
     padding: 6px 16px 14px;
   }
 
-  /* the nick, its badges, then user@host at the smaller size: beside them
-     when it fits, else whole on the line below (flex wraps by an item's
-     full width) */
+  /* the nick (user@host its tooltip) and its badges */
   & .nick-card-name {
     display: flex;
     flex-wrap: wrap;
@@ -2465,12 +2463,6 @@ p.note {
       font-size: calc(15px * var(--text-scale));
       color: var(--link);
       cursor: default;
-    }
-
-    & .nick-card-userhost {
-      margin-top: 0;
-      min-width: 0;
-      font-weight: normal;
     }
   }
 
@@ -2512,7 +2504,6 @@ p.note {
     overflow-wrap: anywhere;
   }
 
-  & .nick-card-userhost,
   & .nick-card-away,
   & .nick-card-shared {
     margin-top: 4px;
@@ -2556,6 +2547,14 @@ p.note {
 
   &:empty {
     display: none;
+  }
+
+  /* on a phone, only in the open menu (the header toggles it), not under
+     the header the rest of the time */
+  @media (max-width: 800px) {
+    .flex-wrap:not(.open) & {
+      display: none;
+    }
   }
 }
 

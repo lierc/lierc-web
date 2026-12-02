@@ -1814,13 +1814,8 @@ export class App {
     const realname = realname_shown(info.realname,
       { nick: info.nick, user: info.user, display_name: card.display_name }) ? info.realname : null;
     rows.innerHTML = Template("nick_card_whox", { ...info, realname });
-    let userhost = card.el.querySelector('.nick-card-userhost');
-    if (!userhost) {
-      userhost = document.createElement('SPAN');
-      userhost.className = "nick-card-userhost";
-      card.el.querySelector('.nick-card-name').append(userhost);
-    }
-    userhost.textContent = `${info.user}@${info.host}`;
+    // user@host is the nick's tooltip
+    card.el.querySelector('.nick-card-name > span').title = `${info.user}@${info.host}`;
     // logged in to an account: a verified icon after the nick, the account
     // in its tooltip
     card.el.querySelector('.nick-card-verified')?.remove();
