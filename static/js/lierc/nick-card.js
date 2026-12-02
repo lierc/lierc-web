@@ -78,6 +78,11 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
   const display_name = conn.meta(nick, "display-name") ?? "";
   const homepage = conn.meta(nick, "homepage");
   const color = string_to_color(color_seed({ Name: nick, User: user }));
+  // the channels we share; not the one the card is in when it's the only
+  // one, which says nothing new
+  let shared = conn.channels.filter((c) => c.nicks.includes(nick)).map((c) => c.name);
+  if (channel && shared.length == 1 && shared[0].toLowerCase() == panel_name.toLowerCase())
+    shared = [];
 
   return {
     nick,
@@ -88,7 +93,7 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
     avatar: url ? avatar_src(url, 128) : "",  // shown at 64px
     badge: BADGES[sigils?.[0]] ?? "",
     userhost: user && host ? `${user}@${host}` : "",
-    shared: conn.channels.filter((c) => c.nicks.includes(nick)).map((c) => c.name),
+    shared,
     // shown only when it's more than the nick in other case
     display_name: display_name.toLowerCase() == nick.toLowerCase() ? "" : display_name,
     pronouns: conn.meta(nick, "pronouns") ?? "",

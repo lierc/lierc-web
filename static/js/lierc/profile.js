@@ -12,8 +12,8 @@ import { valid_color } from "./nick-card.js";
 export const PROFILE_FIELDS = [
   { key: "display-name", prompt: "Add display name" },
   { key: "pronouns", prompt: "Add pronouns" },
-  { key: "status", prompt: "Set a status" },
   { key: "homepage", prompt: "Add homepage" },
+  { key: "status", prompt: "Set a status" },
   { key: "color", prompt: "Add color", label: "Color" },
 ];
 

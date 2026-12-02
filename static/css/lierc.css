@@ -2492,8 +2492,10 @@ p.note {
     overflow-wrap: anywhere;
   }
 
+  /* the status has room around it */
   & .nick-card-status {
     font-style: italic;
+    margin: 8px 0;
   }
 
   /* from the card's WHOX reply */
@@ -2779,6 +2781,10 @@ p.note {
 
   & .profile-row[data-key=status] {
     font-style: italic;
+  }
+
+  & .profile-field:has(.profile-row[data-key=status]) {
+    margin: 8px 0;
   }
 
   & .profile-prompt {
