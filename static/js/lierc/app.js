@@ -1601,6 +1601,8 @@ export class App {
   // focused panel or not.
   apply_time_format(value) {
     set_hour12(value == "12h");
+    // the time column's width (lierc.css --time-width) follows the format
+    document.body.classList.toggle("time-12h", value == "12h");
     const lists = [document, ...Object.values(this.panels).map((p) => p.elem.list)];
     for (const list of lists)
       list.querySelectorAll('time[data-time]').forEach(rewrite_time);

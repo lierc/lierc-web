@@ -102,6 +102,19 @@ dd {
   --message-inset: 10px;
 }
 
+/* the time column: room for the widest time ("23:59", or "12:59 PM" with
+   the 12-hour format), in em of its 11px font so it scales with the text;
+   the message controls sit just left of it. On body, where the format's
+   class is: a var() in a custom property is resolved where it's defined. */
+body {
+  --time-ems: 2.7;
+  --time-width: calc(11px * var(--text-scale) * var(--time-ems));
+}
+
+body.time-12h {
+  --time-ems: 4.4;
+}
+
 div.flex-wrap {
   display: flex;
   flex-direction: row;
@@ -1242,6 +1255,8 @@ ul.channel-controls li a:hover {
 
   & li.event time,
   & li.message time {
+    min-width: var(--time-width);
+    text-align: right;
     color: var(--grey-999);
     margin-left: 5px;
     font-size: calc(11px * var(--text-scale));
@@ -1731,7 +1746,8 @@ li.reply:has(> .reply-original:not([hidden])) {
 .message-controls {
   position: absolute;
   top: calc(2px + var(--controls-shift, 0px));
-  right: 42px;
+  /* just left of the time: the row's inset, the time's margin and width */
+  right: calc(var(--message-inset) + 5px + var(--time-width));
   padding: 2px;
   font-size: calc(16px * var(--text-scale));
   line-height: calc(16px * var(--text-scale));
