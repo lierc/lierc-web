@@ -403,8 +403,10 @@ const templates = {
   nick: (v) => html`<li data-avatar="${v.avatar}" data-color="${v.color}" data-flags="${v.flags}"${v.away ? html` class="away" title="Away"` : ""}><span class="nick-avatar" style="background-color: ${v.color}" data-initial="${v.initial}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span><a class="nick-list-nick" data-nick="${v.nick}" data-nick-order="${v.order}">${v.sigil}${v.nick}</a>${nick_marks(v)}</li>`,
 
   // the card a click on a nick opens (nick-card.js gives its variables).
-  // Our own (v.own) has no message box; v.edit makes its fields editable
-  // in place (profile.js bind_profile)
+  // Our own (v.own) has no message box but an away button (v.own_away:
+  // "Set back"; disabled without v.can_away) and its error (v.away_error);
+  // v.edit makes its fields
+  // editable in place (profile.js bind_profile)
   nick_card: (v) => html`<div class="nick-card${v.edit ? " editable" : ""}">
     <div class="nick-card-band" style="background-color: ${v.band}">${v.edit ? html`
       ${v.color_value ? html`<button type="button" class="profile-icon profile-remove fa-solid fa-rotate-left" data-key="color" title="Remove color" aria-label="Remove color"></button>` : ""}
@@ -423,6 +425,8 @@ const templates = {
       ${v.homepage ? html`<div class="nick-card-homepage">${v.homepage.href ? html`<a href="${v.homepage.href}" target="_blank" rel="noopener noreferrer">${v.homepage.text}</a>` : v.homepage.text}</div>` : ""}
       ${v.status ? html`<div class="nick-card-status">“${v.status}”</div>` : ""}`}
       <div class="nick-card-whox">${v.away ? html`<div class="nick-card-away">Away</div>` : ""}</div>
+      ${v.own ? html`<button type="button" class="nick-card-away-button"${v.can_away ? "" : safe(" disabled")}>${v.own_away ? "Set back" : "Set away"}</button>
+      <p class="nick-card-error nick-card-away-error">${v.away_error ?? ""}</p>` : ""}
       ${v.shared.length ? html`<div class="nick-card-shared">In ${v.shared.join(", ")}</div>` : ""}
       ${v.own ? "" : html`<form class="nick-card-send">
         <input name="text" type="text" placeholder="Message ${v.nick}" autocomplete="off">

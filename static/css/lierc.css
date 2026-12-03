@@ -2619,6 +2619,28 @@ p.note {
       display: none;
     }
   }
+
+  /* our own card: away on every network, or back */
+  & .nick-card-away-button {
+    margin-top: 12px;
+    padding: 6px 12px;
+    font-size: calc(13px * var(--text-scale));
+    border: 1px solid var(--popup-border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--popup-text);
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      background: var(--popup-hover);
+    }
+
+    &:disabled {
+      color: var(--popup-muted);
+      cursor: default;
+    }
+  }
 }
 
 /* the user bar at the bottom of the left panel: our avatar, nick and

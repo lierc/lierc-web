@@ -46,6 +46,25 @@ export function profile_vars(conn) {
   };
 }
 
+// Whether we're away on any connected network in conns (connections): our
+// own card's away button sets us back when we are.
+export function is_away(conns) {
+  return conns.some((c) => c.connected && c.flags_of(c.nick).away);
+}
+
+// The lines our card's away button sends, {id, line} per connection in
+// conns: away, AWAY on each connected network where we're here, with that
+// network's status as the message, else "Away"; back, a bare AWAY where
+// we're away. Disconnected networks are skipped.
+export function away_lines(conns, away) {
+  return conns
+    .filter((c) => c.connected && c.flags_of(c.nick).away != away)
+    .map((c) => ({
+      id: c.id,
+      line: away ? `AWAY :${c.meta(c.nick, "status")?.trim() || "Away"}` : "AWAY",
+    }));
+}
+
 // Waits for the server to confirm our key on conn is now value (empty:
 // removed): "" when it does, else why not (its FAIL's text, or no answer
 // within ms).

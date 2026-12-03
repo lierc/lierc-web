@@ -12,7 +12,7 @@ import { share_url } from "./join-link.js";
 import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
 import { open_popover, close_popover, open_modal, close_modal, modal_open } from "./popover.js";
-import { bind_profile, profile_vars } from "./profile.js";
+import { away_lines, bind_profile, is_away, profile_vars } from "./profile.js";
 import { privmsg_lines } from "./split.js";
 import { Template } from "./template.js";
 import { Render } from "./render.js";
@@ -78,6 +78,10 @@ export class App {
     // own, width, whox}), for its WHOX reply and, our own,
     // redraws
     this.nick_card = null;
+    // our card's away button: sending its lines (disabled meanwhile, through
+    // redraws), and the first failure of its last click
+    this.away_sending = false;
+    this.away_error = "";
     // unsent input saved by a reload for a required update, given back to
     // each panel as it's built
     const storage = session_storage();
@@ -426,7 +430,10 @@ export class App {
     // someone's away, bot or registered flag changed (a WHO reply, an
     // AWAY): the focused channel's nick list, once per frame (a channel's
     // WHO is a reply per member)
-    connection.on("presence", (conn) => {
+    connection.on("presence", (conn, nick) => {
+      // ours: our open card's away button covers every network
+      if (nick == this.connections[conn].nick && this.nick_card?.own)
+        this.redraw_own_card(this.nick_card.conn_id);
       const panel = this.focused;
       if (panel?.type != "channel" || panel.connection != conn || this.presence_redraw)
         return;
@@ -1687,6 +1694,8 @@ export class App {
     const conn = panel && this.connections[panel.connection];
     if (!conn)
       return;
+    // a new card starts without the last away click's error
+    this.away_error = "";
     const card = this.build_nick_card(conn, panel.name, nick, prefix);
     // the popover's 1px border on each side, so the whole of it is the
     // anchor's width
@@ -1716,6 +1725,12 @@ export class App {
   build_nick_card(conn, panel_name, nick, prefix) {
     const vars = nick_card_vars(conn, panel_name, nick, prefix);
     vars.own = nick.toLowerCase() == conn.nick?.toLowerCase();
+    if (vars.own) {
+      const conns = Object.values(this.connections);
+      vars.own_away = is_away(conns);
+      vars.can_away = !this.away_sending && conns.some((c) => c.connected);
+      vars.away_error = this.away_error;
+    }
     if (vars.own && conn.connected && conn.caps_enabled["draft/metadata-2"]) {
       const profile = profile_vars(conn);
       vars.edit = true;
@@ -1727,6 +1742,8 @@ export class App {
     wrap.innerHTML = Template("nick_card", vars);
     const card = wrap.firstElementChild;
 
+    if (vars.own)
+      this.bind_away_button(card, !vars.own_away);
     if (vars.edit) {
       bind_profile(card, {
         conn,
@@ -1844,9 +1861,57 @@ export class App {
     el.style.width = card.width;
     card.el.replaceWith(el);
     card.el = el;
+    // the reply from when it opened, with our away as it is now (305/306
+    // since)
     if (card.whox)
-      this.fill_nick_card(conn_id, card.whox);
+      this.fill_nick_card(conn_id, { ...card.whox, away: !!conn.flags_of(card.nick).away });
     card.popover.position();
+  }
+
+  // Wires our own card's away button: away (true) sends AWAY on every
+  // connected network where we're here, else a bare AWAY where we're away
+  // (profile.js away_lines). Disabled while sending, through the redraws
+  // the first confirmations cause (away_sending); one network's failure
+  // doesn't stop the others, and the first shows under the button
+  // (away_error), through redraws too. The button's label follows the
+  // server: our card redraws on 305/306.
+  bind_away_button(card, away) {
+    const button = card.querySelector('.nick-card-away-button');
+    if (!button)
+      return;
+    button.addEventListener('click', async () => {
+      if (this.away_sending)
+        return;
+      this.away_sending = true;
+      this.away_error = "";
+      button.disabled = true;
+      card.querySelector('.nick-card-away-error').textContent = "";
+      let failed = "";
+      for (const { id, line } of away_lines(Object.values(this.connections), away)) {
+        let res;
+        try {
+          res = await this.api.send_line(id, line);
+        }
+        catch (e) {
+          failed ||= "Couldn't reach the server";
+          continue;
+        }
+        if (!res.ok)
+          failed ||= res.status == 409
+            ? "Not connected to the server"
+            : res.error || `Couldn't set ${away ? "away" : "back"} (${res.status})`;
+      }
+      this.away_sending = false;
+      this.away_error = failed;
+      // the card on the page now (a confirmation may have redrawn it),
+      // updated in place: a redraw would wait while a field is being edited
+      const el = this.nick_card?.own && this.nick_card.el;
+      const now = el?.querySelector('.nick-card-away-button');
+      if (now) {
+        now.disabled = !Object.values(this.connections).some((c) => c.connected);
+        el.querySelector('.nick-card-away-error').textContent = failed;
+      }
+    });
   }
 
   // Fills in the open nick card from info, a WHOX reply (nick-card.js
