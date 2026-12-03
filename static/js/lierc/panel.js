@@ -168,8 +168,8 @@ export class Panel {
         sigil: nicks[nick],
         away: !!f.away,
         bot: !!f.bot,
-        registered: !!f.registered,
-        flags: `${f.away ? "G" : ""}${f.bot ? "B" : ""}${f.registered ? "r" : ""}`,
+        // what the row shows: a change redraws its marks
+        flags: `${f.away ? "G" : ""}${f.bot ? "B" : ""}`,
         key: `${nick_rank(nicks[nick])}${nick.toLowerCase()}`,
         avatar: url ? avatar_src(url) : "",
         color: string_to_color(color_seed({ Name: nick, User: conn?.user_of(nick) })),
@@ -202,8 +202,7 @@ export class Panel {
           li.setAttribute('data-avatar', row.avatar);
           li.setAttribute('data-color', row.color);
         }
-        // away, bot or registered changed: the row's class, tooltip and
-        // marks
+        // away or bot changed: the row's class, tooltip and marks
         if (li.getAttribute('data-flags') != row.flags) {
           const tmp = document.createElement('template');
           tmp.innerHTML = Template('nick', { ...row, order: key });

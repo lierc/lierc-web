@@ -966,7 +966,7 @@ ul.channel-controls li a:hover {
     }
   }
 
-  /* after the nick: the check for a registered nick, a bot tag */
+  /* after the nick: a bot tag */
   & .nick-list-marks {
     display: flex;
     align-items: center;
@@ -976,11 +976,6 @@ ul.channel-controls li a:hover {
     &:empty {
       display: none;
     }
-  }
-
-  & .nick-list-verified {
-    font-size: calc(11px * var(--text-scale));
-    color: var(--link);
   }
 
   & .nick-list-bot {

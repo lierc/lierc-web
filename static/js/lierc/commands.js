@@ -152,6 +152,12 @@ export class Commands {
       return parts.join(" ");
     });
 
+    // away, with a message; bare, back. (Opening the app also marks us
+    // back, lierc-api's auto-away.)
+    add_command("away", [], (panel, line) => {
+      return line ? `AWAY :${line}` : "AWAY";
+    });
+
     // our IRCv3 metadata status, shown on nick cards; bare, it clears it.
     // liercd saves it once the server confirms it, and sets it again on
     // every connect.

@@ -615,6 +615,14 @@ export class Connection extends EventTarget {
       }
       break;
 
+    // our own away (the server's answer to /away): 306 away, 305 back;
+    // still shown, as confirmation
+    case "306":
+    case "305":
+      this.#set_flags(this.nick, { away: message.Command == "306" });
+      this.#fire("status", this.id, message);
+      break;
+
     // away-notify: with a message, away; bare (Params null, as the
     // stream sends an empty list), back. Never shown.
     case "AWAY":
