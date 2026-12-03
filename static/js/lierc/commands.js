@@ -240,6 +240,16 @@ export class Commands {
       return parts.join(" ");
     });
 
+    // /ctcp nick command [args]: a CTCP request (the command uppercased),
+    // e.g. /ctcp bob version
+    add_command("ctcp", [], (panel, line) => {
+      const [target, command, ...args] = line.split(/\s+/);
+      if (!target || !command)
+        throw "Usage: /ctcp nick command";
+      const body = [command.toUpperCase(), ...args].join(" ");
+      return `PRIVMSG ${target} :\x01${body}\x01`;
+    });
+
     add_command("topic", ["t"], (panel, line) => {
       if (panel.type != "channel") {
         throw "TOPIC only works for channels";

@@ -238,6 +238,7 @@ const templates = {
         <li><code>/last query</code></li>
         <li><code>/[un]ignore nickname</code></li>
         <li><code>/ignores</code></li>
+        <li><code>/ctcp nick version</code></li>
       </ul>
 
       <div class="help-cols">
