@@ -937,6 +937,18 @@ export class Panel {
               });
             };
         })(image, link, this.media_order(link));
+        // the proxy can't get it (a site that blocks our server): the
+        // image's own URL, full size, with no referrer; not over http (a
+        // mixed-content block) nor a GIF while GIFs are paused (it would
+        // play)
+        image.onerror = () => {
+          image.onerror = null;
+          if (image.src == link.href || !link.href.startsWith("https://")
+              || (this.pause_gifs && /\.gif(?:$|[?#])/i.test(link.href)))
+            return;
+          image.referrerPolicy = "no-referrer";
+          image.src = link.href;
+        };
         if (link.href.match("i.imgur.com")) {
           image.src = link.href;
         }
