@@ -1,6 +1,6 @@
 import { Emoji } from "./emoji.js";
 import { Unformat } from "./format.js";
-import { IMAGE_PROXY } from "./image-proxy.js";
+import { IMAGE_PROXY, load_image } from "./image-proxy.js";
 import { privmsg_lines } from "./split.js";
 import { reply_lines } from "./reply.js";
 import { upload_image } from "./upload.js";
@@ -20,8 +20,16 @@ export const UIEvents = function(app) {
   const step_image_popup = (dialog, step) => {
     const n = dialog.images.length;
     dialog.image = (dialog.image + step + n) % n;
+    show_image_popup(dialog);
+  };
+
+  // The popup's image: through the proxy as it is, else from its own URL
+  // (load_image)
+  const show_image_popup = (dialog) => {
+    const href = dialog.images[dialog.image];
     const img = dialog.el.querySelector('img.image-popup');
-    img.src = `${IMAGE_PROXY}/${dialog.images[dialog.image]}`;
+    img.removeAttribute('referrerpolicy');
+    load_image(img, `${IMAGE_PROXY}/${href}`, href);
   };
 
   document.addEventListener("keydown", (e) => {
@@ -743,8 +751,9 @@ export const UIEvents = function(app) {
       href: href,
       many: images.length > 1,
     });
-    dialog.images = images;
-    dialog.image = Math.max(0, images.indexOf(href));
+    dialog.images = images.length ? images : [href];
+    dialog.image = Math.max(0, dialog.images.indexOf(href));
+    show_image_popup(dialog);
 
     // the arrows step; a click anywhere else (the image too) closes it
     dialog.el.addEventListener('click', (e) => {

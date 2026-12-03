@@ -4,7 +4,7 @@ import { Editor } from "./editor.js";
 import { Embed } from "./embed.js";
 import { Emoji } from "./emoji.js";
 import { Format } from "./format.js";
-import { IMAGE_PROXY } from "./image-proxy.js";
+import { IMAGE_PROXY, load_image } from "./image-proxy.js";
 import { color_seed, string_to_color } from "./nick-color.js";
 import { referenced_msgid, summary } from "./reply.js";
 import { fill_original } from "./render.js";
@@ -937,26 +937,14 @@ export class Panel {
               });
             };
         })(image, link, this.media_order(link));
-        // the proxy can't get it (a site that blocks our server): the
-        // image's own URL, full size, with no referrer; not over http (a
-        // mixed-content block) nor a GIF while GIFs are paused (it would
-        // play)
-        image.onerror = () => {
-          image.onerror = null;
-          if (image.src == link.href || !link.href.startsWith("https://")
-              || (this.pause_gifs && /\.gif(?:$|[?#])/i.test(link.href)))
-            return;
-          image.referrerPolicy = "no-referrer";
-          image.src = link.href;
-        };
         if (link.href.match("i.imgur.com")) {
           image.src = link.href;
         }
         else if (this.pause_gifs) {
-          image.src = `${IMAGE_PROXY}/still/0/600/${link.href}`;
+          load_image(image, `${IMAGE_PROXY}/still/0/600/${link.href}`, link.href, { still: true });
         }
         else {
-          image.src = `${IMAGE_PROXY}/0/600/${link.href}`;
+          load_image(image, `${IMAGE_PROXY}/0/600/${link.href}`, link.href);
         }
       }
     }
@@ -1332,10 +1320,10 @@ export class Panel {
       const img = a.querySelector("img");
 
       if (bool) {
-        img.src = `${IMAGE_PROXY}/still/0/600/${a.href}`;
+        load_image(img, `${IMAGE_PROXY}/still/0/600/${a.href}`, a.href, { still: true });
       }
       else {
-        img.src = `${IMAGE_PROXY}/0/600/${a.href}`;
+        load_image(img, `${IMAGE_PROXY}/0/600/${a.href}`, a.href);
       }
     });
   }

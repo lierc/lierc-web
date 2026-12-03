@@ -278,11 +278,11 @@ const templates = {
       </p>`,
   }),
 
-  // the image viewer: no card, the image on the dimmed page; ← and → when
-  // the message has more than one
+  // the image viewer: no card, the image on the dimmed page (its src set by
+  // uievents.js, load_image); ← and → when the message has more than one
   image_popup: (v) => html`
     <div class="image-popup-wrap">
-      <img class="image-popup" src="${IMAGE_PROXY}/${v.href}">
+      <img class="image-popup" alt="">
       <button type="button" class="modal-x" data-close aria-label="Close">×</button>
       ${v.many ? html`
       <button type="button" class="image-prev" aria-label="Previous image">‹</button>
