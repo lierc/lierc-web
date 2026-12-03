@@ -1,5 +1,6 @@
 import { Channel } from "./channel.js";
 import { parse_whox } from "./nick-card.js";
+import { generic_user, set_generic_user } from "./nick-color.js";
 
 // Events are the browser's own (EventTarget), so a listener that throws
 // is reported and the rest still run, and on_message carries on; on() and
@@ -175,7 +176,28 @@ export class Connection extends EventTarget {
     return ret;
   }
 
+  // After each line: whether every nick we know shares one username
+  // (nick-color.js), which colours by nick instead
+  #check_generic() {
+    const user = generic_user(this.users);
+    if (user != this.#generic) {
+      this.#generic = user;
+      set_generic_user(this.id, user);
+    }
+  }
+
+  #generic = null;
+
   on_message(message) {
+    try {
+      this.#on_message(message);
+    }
+    finally {
+      this.#check_generic();
+    }
+  }
+
+  #on_message(message) {
     this.#learn_user(message.Prefix);
     switch (String(message.Command)) {
     case "CONNECT":
@@ -677,6 +699,8 @@ export class Connection extends EventTarget {
     this.caps_enabled = {};
     this.isupport = {};
     this.users = {};
+    this.#generic = null;
+    set_generic_user(this.id, null);
     this.hosts = {};
     this.metadata = {};
     this.flags = {};
