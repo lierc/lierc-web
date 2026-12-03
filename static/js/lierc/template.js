@@ -360,6 +360,14 @@ const templates = {
           <span class="push-reason"></span></span>
         <input type="checkbox" name="push" class="switch">
       </label>
+      <h3>Away</h3>
+      <label class="setting">
+        <span class="setting-name">Auto-away <span class="setting-scope">your account</span>
+          <span class="setting-note">Away when no browser has relaychat open</span></span>
+        <select name="auto-away">
+          ${each(v.away_options, (o) => html`<option value="${o.value}"${o.value == v.auto_away ? safe(" selected") : ""}>${o.label}</option>`)}
+        </select>
+      </label>
       <h3>Appearance</h3>
       <label class="setting">
         <span class="setting-name">Theme <span class="setting-scope">your account</span></span>

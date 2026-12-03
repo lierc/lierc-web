@@ -1626,6 +1626,10 @@ export class App {
       scales: TEXT_SCALES.map((s) => ({ value: String(s), label: `${Math.round(s * 100)}%` })),
       scale: String(saved_text_scale()),
       time_format: hour12() ? "12h" : "24h",
+      // minutes without a browser open before away (lierc-api); 5 unset
+      away_options: [[0, "Off"], [5, "After 5 minutes"], [15, "After 15 minutes"],
+        [30, "After 30 minutes"], [60, "After 1 hour"]].map(([value, label]) => ({ value, label })),
+      auto_away: Number(this.prefs['auto-away'] ?? 5),
     });
     const el = dialog.el;
     const field = (name) => el.querySelector(`[name="${name}"]`);
@@ -1635,6 +1639,9 @@ export class App {
     });
     field("theme").addEventListener('change', (e) => this.set_theme(e.target.value));
     field("text-scale").addEventListener('change', (e) => apply_text_scale(Number(e.target.value)));
+    field("auto-away").addEventListener('change', (e) => {
+      this.update_pref("auto-away", Number(e.target.value));
+    });
     field("time-format").addEventListener('change', (e) => {
       this.apply_time_format(e.target.value);
       this.update_pref("time-format", e.target.value);
