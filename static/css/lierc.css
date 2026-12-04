@@ -1840,6 +1840,11 @@ ol.no-reply li.message .message-reply {
     font-family: inherit;
     line-height: calc(16px * var(--text-scale));
     cursor: pointer;
+    /* a long press shows who reacted (uievents.js), not the browser's
+       selection or callout */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 
     &:hover {
       background: var(--reaction-bg-hover);
@@ -1880,6 +1885,14 @@ ol.no-reply li.message .message-reply {
     & .reaction-count {
       color: var(--reaction-self-count);
     }
+  }
+
+  /* held long enough: lifting shows who reacted (uievents.js). Not the
+     hover look, which touch leaves on the last tapped reaction; after
+     .self, so ours show it too */
+  & .reaction.held {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
   }
 }
 
@@ -2481,6 +2494,16 @@ p.note {
   color: var(--popup-text);
   box-shadow: 0 4px 16px rgba(0,0,0,0.25);
   overflow: hidden;
+}
+
+/* who reacted, from a long press on a reaction (uievents.js) */
+.reaction-who {
+  margin: 0;
+  padding: 8px 12px;
+  max-width: min(280px, calc(100vw - 12px));
+  box-sizing: border-box;
+  font-size: calc(13px * var(--text-scale));
+  overflow-wrap: anywhere;
 }
 
 /* the nick card (nick-card.js), in a popover */

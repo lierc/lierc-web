@@ -4,7 +4,8 @@ import { IMAGE_PROXY, load_image } from "./image-proxy.js";
 import { privmsg_lines } from "./split.js";
 import { reply_lines } from "./reply.js";
 import { upload_image } from "./upload.js";
-import { popover_open } from "./popover.js";
+import { open_popover, popover_open } from "./popover.js";
+import { LongPress } from "./long-press.js";
 
 export const UIEvents = function(app) {
   const mac = /^Mac/.test(window.navigator.platform);
@@ -959,11 +960,80 @@ export const UIEvents = function(app) {
     }
   });
 
+  // Touch has no tooltips: a long press on a reaction shows who reacted
+  // (its title's sentence) in a popover, and its click doesn't react. The
+  // reaction is marked held once the press counts; the popover opens when
+  // the finger lifts (opened earlier, the lift outside it would close it).
+  let pressed_reaction = null;
+  let swallow_click = false;
+  const reaction_press = new LongPress({
+    on_fire: () => pressed_reaction?.classList.add('held'),
+  });
+  const show_reactors = (group) => {
+    const nicks = (group.getAttribute('data-nicks') || "").split(",").filter((n) => n);
+    const who = document.createElement('P');
+    who.className = "reaction-who";
+    who.textContent = Emoji.reaction_title(group.getAttribute('data-emoji'), nicks);
+    open_popover(group, who, { class: "reaction-who-popover", side: "above" });
+  };
+  const end_press = () => {
+    pressed_reaction?.classList.remove('held');
+    pressed_reaction = null;
+  };
+  app.elem.panel.addEventListener('pointerdown', (e) => {
+    // a long press isn't always followed by a click: only its own is
+    // swallowed
+    swallow_click = false;
+    if (e.pointerType != "touch")
+      return;
+    const group = e.target.closest('.reactions .reaction');
+    if (!group) {
+      reaction_press.cancel();
+      end_press();
+      return;
+    }
+    end_press();
+    pressed_reaction = group;
+    reaction_press.down(e.pointerId, e.clientX, e.clientY);
+  });
+  app.elem.panel.addEventListener('pointermove', (e) => {
+    if (e.pointerType == "touch")
+      reaction_press.move(e.pointerId, e.clientX, e.clientY);
+  });
+  app.elem.panel.addEventListener('pointerup', (e) => {
+    if (e.pointerType != "touch")
+      return;
+    const group = pressed_reaction;
+    // swallowed even when the reaction went while held: the click would
+    // land on whichever slid under the finger
+    if (reaction_press.up(e.pointerId)) {
+      swallow_click = true;
+      if (group?.isConnected)
+        show_reactors(group);
+    }
+    end_press();
+  });
+  // a scroll takes the touch over (pointercancel): no press
+  app.elem.panel.addEventListener('pointercancel', () => {
+    reaction_press.cancel();
+    end_press();
+  });
+  // Android's long press menu, during a touch press only: a right-click
+  // (or the menu key) on a reaction still gets the browser's menu
+  app.elem.panel.addEventListener('contextmenu', (e) => {
+    if (pressed_reaction && e.target.closest('.reactions .reaction'))
+      e.preventDefault();
+  });
+
   app.elem.panel.addEventListener('click', (e) => {
     if (!e.target.matches('.reactions .reaction, .reactions .reaction *'))
       return;
 
     e.preventDefault();
+    if (swallow_click) {
+      swallow_click = false;
+      return;
+    }
 
     let group = e.target;
     while (group && !group.matches('.reaction')) {
