@@ -398,10 +398,11 @@ const templates = {
   }),
 
   // no surrounding whitespace: callers use the element as firstChild
-  // a sidebar row: its icon (by panel type, drawn by lierc.css), its name,
-  // and the highlight pill (shown on a highlighted row, panel.js fills in
-  // the count)
-  nav_item: (v) => html`<li data-panel-id="${v.id}"><span class="nav-icon ${v.icon}" aria-hidden="true"></span><a class="panel-name">${v.name}</a><span class="nav-badge"></span>${
+  // a sidebar row: its icon (by panel type, drawn by lierc.css), its name
+  // (with v.suffix, a private chat's "@network", dimmed; nav.js
+  // nav_suffix), and the highlight pill (shown on a highlighted row,
+  // panel.js fills in the count)
+  nav_item: (v) => html`<li data-panel-id="${v.id}"><span class="nav-icon ${v.icon}" aria-hidden="true"></span><a class="panel-name">${v.name}${v.suffix ? html`<span class="panel-network">${v.suffix}</span>` : ""}</a><span class="nav-badge"></span>${
     v.editable ? html`<a class="fa-solid fa-pencil edit edit-panel" title="Edit"></a>` : ""}</li>`,
 
   // a nick list row; away dims it (its tooltip "Away"), a bot gets a tag

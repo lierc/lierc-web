@@ -13,6 +13,7 @@ import { Notifier } from "./notifier.js";
 import { Panel } from "./panel.js";
 import { open_popover, close_popover, open_modal, close_modal, modal_open } from "./popover.js";
 import { away_lines, bind_profile, is_away, profile_vars } from "./profile.js";
+import { nav_suffix } from "./nav.js";
 import { privmsg_lines } from "./split.js";
 import { Template } from "./template.js";
 import { Render } from "./render.js";
@@ -312,6 +313,19 @@ export class App {
       if (panel.connection == id && panel.type == "status")
         panel.change_name(host);
     }
+    this.update_nav_networks();
+  }
+
+  // Each private chat's "@network" in the sidebar (nav.js nav_suffix):
+  // shown with two or more networks, after a network is added, removed or
+  // renamed.
+  update_nav_networks() {
+    const count = Object.keys(this.connections).length;
+    for (const panel of Object.values(this.panels)) {
+      const conn = this.connections[panel.connection];
+      if (panel.type == "private" && conn)
+        panel.set_nav_suffix(nav_suffix(panel.type, conn.host, count));
+    }
   }
 
   // A connection's state from liercd. It can arrive just before the
@@ -396,6 +410,7 @@ export class App {
         this.remove_panel(id);
     }
     delete this.connections[conn_id];
+    this.update_nav_networks();
   }
 
   // share_link is the panel's join link, or null if it can't have one: not
@@ -422,6 +437,7 @@ export class App {
 
     const panel = this.add_panel("status", connection.id, {status: true});
     panel.change_name(host);
+    this.update_nav_networks();
     panel.update_topic({value: "status."});
     // a state that arrived before the connection did
     if (this.pending_connected && id in this.pending_connected) {
@@ -903,6 +919,7 @@ export class App {
       lookup_original: (conn, msgid) => this.lookup_original(conn, msgid),
       type: type,
       network: conn.host,
+      nav_suffix: nav_suffix(type, conn.host, Object.keys(this.connections).length),
       get_nick: () => conn.nick,
       on_change: () => this.update_favicon()
     });

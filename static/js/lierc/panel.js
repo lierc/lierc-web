@@ -36,6 +36,8 @@ export class Panel {
     this.path = opts.path;
     this.connected = opts.connected;
     this.network = opts.network;
+    // "@network" after a private chat's name in the sidebar, or ""
+    this.nav_suffix = opts.nav_suffix ?? "";
     this.get_nick = opts.get_nick || (() => null);
     // called whenever the nav's state (unread, highlighted) may change
     this.on_change = opts.on_change || (() => {});
@@ -289,9 +291,19 @@ export class Panel {
     return this.type == "channel" ? this.name.replace(/^#/, "") : this.name;
   }
 
+  // A private chat's "@network" after its name in the sidebar ("" for
+  // none); the app sets it (nav.js nav_suffix) as networks come and go.
+  set_nav_suffix(suffix) {
+    if (suffix == this.nav_suffix)
+      return;
+    this.nav_suffix = suffix;
+    this.update_nav();
+  }
+
   build_nav() {
     const html = Template('nav_item', {
       name: this.nav_name(),
+      suffix: this.nav_suffix,
       icon: NAV_ICONS[this.type] ?? "",
       editable: this.editable,
       id: this.id,
@@ -303,7 +315,14 @@ export class Panel {
   }
 
   update_nav() {
-    this.elem.nav.querySelector('.panel-name').textContent = this.nav_name();
+    const name = this.elem.nav.querySelector('.panel-name');
+    name.textContent = this.nav_name();
+    if (this.nav_suffix) {
+      const suffix = document.createElement('SPAN');
+      suffix.className = "panel-network";
+      suffix.textContent = this.nav_suffix;
+      name.append(suffix);
+    }
     this.elem.nav.classList.remove('unread', 'missed', 'highlighted', 'disconnected');
 
     if (this.focused) {

@@ -417,6 +417,13 @@ div.flex-wrap {
     color: inherit;
   }
 
+  /* a private chat's "@network", with two or more networks (nav.js);
+     the end of the name, so a narrow row cuts it first */
+  & .panel-network {
+    color: var(--sidebar-muted);
+    font-weight: normal;
+  }
+
   & a.edit-panel {
     flex: none;
     margin-left: auto;
@@ -457,6 +464,14 @@ div.flex-wrap {
   &.selected {
     background: var(--sidebar-selected) !important;
     color: var(--sidebar-text-strong) !important;
+  }
+
+  /* the muted colour vanishes on these backgrounds: the row's own text
+     colour, toned down */
+  &.active .panel-network,
+  &.selected .panel-network {
+    color: inherit;
+    opacity: 0.75;
   }
 
   /* unread messages only; missed events (joins, parts) leave the row as it is */
