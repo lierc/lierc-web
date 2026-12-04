@@ -2516,6 +2516,33 @@ p.note {
     height: 56px;
   }
 
+  /* holds the avatar and its presence dot, which the avatar would clip */
+  & .nick-card-avatar-wrap {
+    position: relative;
+    width: fit-content;
+    margin: -32px 0 0 14px;
+  }
+
+  /* here (filled green) or away (hollow), Slack-style, at the avatar's
+     bottom right; none when we don't know (nick-card.js known_presence) */
+  & .nick-card-presence {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #2bac76;
+    box-shadow: 0 0 0 3px var(--popup-bg);
+
+    /* the card's text colour: shows on light cards as on dark */
+    &.away {
+      background: var(--popup-bg);
+      border: 2px solid var(--popup-text);
+    }
+  }
+
   /* the avatar, or the initial on the nick's colour, over the band */
   & .nick-card-avatar {
     display: flex;
@@ -2523,7 +2550,6 @@ p.note {
     justify-content: center;
     width: 64px;
     height: 64px;
-    margin: -32px 0 0 14px;
     border-radius: 50%;
     border: 4px solid var(--popup-bg);
     overflow: hidden;
@@ -2609,8 +2635,6 @@ p.note {
     margin: 8px 0;
   }
 
-  /* from the card's WHOX reply */
-  & .nick-card-away,
   & .nick-card-shared {
     margin-top: 4px;
     font-size: calc(13px * var(--text-scale));

@@ -63,6 +63,12 @@ const profile_row = (f) => html`<div class="profile-field">
 </div>`;
 
 // a nick list row's marks after the nick: a tag for a bot
+// the presence dot on a card's avatar: v.presence "active" (here, filled)
+// or "away" (hollow); none for "" (we don't know)
+const presence_dot = (v) => v.presence
+  ? html`<span class="nick-card-presence ${v.presence}" role="img" title="${v.presence == "away" ? "Away" : "Active"}" aria-label="${v.presence == "away" ? "Away" : "Active"}"></span>`
+  : "";
+
 const nick_marks = (v) => html`<span class="nick-list-marks">${v.bot ? html`<span class="nick-list-bot">bot</span>` : ""}</span>`;
 
 const templates = {
@@ -412,7 +418,10 @@ const templates = {
       ${v.color_value ? html`<button type="button" class="profile-icon profile-remove fa-solid fa-rotate-left" data-key="color" title="Remove color" aria-label="Remove color"></button>` : ""}
       <button type="button" class="profile-icon profile-color fa-solid fa-pen" title="Color" aria-label="Color"></button>
       <input type="color" value="${v.color_value || "#000000"}">` : ""}</div>
-    <span class="nick-card-avatar${v.edit ? " profile-avatar" : ""}" style="background-color: ${v.color}"${v.edit ? html` role="button" tabindex="0" title="Change avatar"` : ""}>${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+    <div class="nick-card-avatar-wrap">
+      <span class="nick-card-avatar${v.edit ? " profile-avatar" : ""}" style="background-color: ${v.color}"${v.edit ? html` role="button" tabindex="0" title="Change avatar"` : ""}>${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+      ${presence_dot(v)}
+    </div>
     ${v.edit && v.has_avatar ? html`<div class="profile-avatar-menu" role="menu" hidden>
       <button type="button" role="menuitem" class="profile-avatar-change">Change avatar</button>
       <button type="button" role="menuitem" class="profile-remove" data-key="avatar">Remove avatar</button>
@@ -424,7 +433,6 @@ const templates = {
       ${v.display_name || v.pronouns ? html`<div class="nick-card-ident">${[v.display_name, v.pronouns].filter((s) => s).join(" · ")}</div>` : ""}
       ${v.homepage ? html`<div class="nick-card-homepage">${v.homepage.href ? html`<a href="${v.homepage.href}" target="_blank" rel="noopener noreferrer">${v.homepage.text}</a>` : v.homepage.text}</div>` : ""}
       ${v.status ? html`<div class="nick-card-status">“${v.status}”</div>` : ""}`}
-      <div class="nick-card-whox">${v.away ? html`<div class="nick-card-away">Away</div>` : ""}</div>
       ${v.own ? html`<button type="button" class="nick-card-away-button"${v.can_away ? "" : safe(" disabled")}>${v.own_away ? "Set back" : "Set away"}</button>
       <p class="nick-card-error nick-card-away-error">${v.away_error ?? ""}</p>` : ""}
       ${v.shared.length ? html`<div class="nick-card-shared">In ${v.shared.join(", ")}</div>` : ""}
@@ -450,9 +458,8 @@ const templates = {
     </span>
   </div>`,
 
-  // the card's rows from its WHOX reply (nick-card.js parse_whox), filled
-  // in once the reply comes
-  nick_card_whox: (v) => html`${v.away ? html`<div class="nick-card-away">Away</div>` : ""}`,
+  // the card avatar's dot (nick_card), redrawn from the card's WHOX reply
+  nick_card_presence: (v) => presence_dot(v),
 };
 
 export const Template = (name, vars = {}) => escape(templates[name](vars));

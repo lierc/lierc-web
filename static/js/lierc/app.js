@@ -1737,6 +1737,8 @@ export class App {
       vars.own_away = is_away(conns);
       vars.can_away = !this.away_sending && conns.some((c) => c.connected);
       vars.away_error = this.away_error;
+      // the avatar's dot: away on any network, as the button has it
+      vars.presence = !conn.connected ? "" : vars.own_away ? "away" : "active";
     }
     if (vars.own && conn.connected && conn.caps_enabled["draft/metadata-2"]) {
       const profile = profile_vars(conn);
@@ -1870,10 +1872,9 @@ export class App {
     el.style.width = card.width;
     card.el.replaceWith(el);
     card.el = el;
-    // the reply from when it opened, with our away as it is now (305/306
-    // since)
+    // the reply from when it opened: its account and user@host
     if (card.whox)
-      this.fill_nick_card(conn_id, { ...card.whox, away: !!conn.flags_of(card.nick).away });
+      this.fill_nick_card(conn_id, card.whox);
     card.popover.position();
   }
 
@@ -1932,8 +1933,12 @@ export class App {
         || card.nick.toLowerCase() != info.nick.toLowerCase())
       return;
     card.whox = info;
-    const rows = card.el.querySelector('.nick-card-whox');
-    rows.innerHTML = Template("nick_card_whox", info);
+    // someone else's dot, now that we know (ours follows every network)
+    if (!card.own) {
+      card.el.querySelector('.nick-card-presence')?.remove();
+      card.el.querySelector('.nick-card-avatar-wrap')
+        .insertAdjacentHTML('beforeend', Template("nick_card_presence", { presence: info.away ? "away" : "active" }));
+    }
     // user@host is the nick's tooltip
     card.el.querySelector('.nick-card-name > span').title = `${info.user}@${info.host}`;
     // logged in to an account: a verified icon after the nick when it's the

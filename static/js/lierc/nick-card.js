@@ -62,6 +62,27 @@ export function account_mark(nick, account) {
   return { verified: false, label: `account: ${account}` };
 }
 
+// liercd WHOs a channel after joining only up to this many members (a
+// bigger reply can overflow the server's send queue)
+const WHO_MAX_MEMBERS = 500;
+
+// Whether nick (someone else) is here ("active") or away ("away") on conn,
+// or "" when we don't know, from what we have already (no request). With
+// away-notify acked, an away flag for someone in a shared channel is
+// current: away. Here needs a shared channel liercd WHOed (500 members or
+// fewer), whose replies and the AWAY lines since mark who's away, so no
+// flag means here. (Right after joining, before liercd's WHO replies, or
+// in a channel that has shrunk to 500 since, that can be wrong; the
+// card's WHOX reply corrects it.)
+export function known_presence(conn, nick) {
+  if (!conn.caps_enabled?.["away-notify"])
+    return "";
+  const shared = conn.channels.filter((c) => c.nicks.includes(nick));
+  if (shared.length && conn.flags_of(nick).away)
+    return "away";
+  return shared.some((c) => c.nicks.length <= WHO_MAX_MEMBERS) ? "active" : "";
+}
+
 // The nick card's template variables for nick on connection conn, from
 // the panel named panel_name: what conn knows of them, else what prefix
 // (a chat line's, {User, Server}) says. Their mode badge is for that
@@ -76,8 +97,8 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
   const display_name = conn.meta(nick, "display-name") ?? "";
   const homepage = conn.meta(nick, "homepage");
   const color = string_to_color(color_seed({ Name: nick, User: user }));
-  // away and registered from what we know already (WHO replies, AWAY);
-  // the card's own WHOX refines them
+  // registered from what we know already (WHO replies); the card's own
+  // WHOX refines it
   const flags = conn.flags_of?.(nick) ?? {};
   // the channels we share; not the one the card is in when it's the only
   // one, which says nothing new
@@ -101,7 +122,8 @@ export function nick_card_vars(conn, panel_name, nick, prefix) {
     status: conn.meta(nick, "status") ?? "",
     homepage: homepage ? homepage_link(homepage) : null,
     bot: !!conn.meta(nick, "bot"),
-    away: !!flags.away,
+    // the avatar's dot: "" when we don't know (the card's WHOX reply may)
+    presence: known_presence(conn, nick),
     registered: !!flags.registered,
   };
 }
