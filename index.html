@@ -322,39 +322,307 @@
         font-style: italic;
       }
 
-      /* ===== Features ===== */
+      /* ===== Features: a row each, its example (drawn like the app)
+         and its text, the examples on one side for two rows, then the
+         other; on a phone, example first ===== */
 
       .features {
         padding-top: 56px;
         padding-bottom: 40px;
 
         & h2 {
-          margin: 0 0 24px;
+          margin: 0 0 8px;
           font-size: 24px;
           letter-spacing: -0.01em;
         }
       }
 
-      .features dl {
+      .feature-row {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        column-gap: 48px;
-        row-gap: 24px;
-        margin: 0;
+        align-items: center;
+        column-gap: 56px;
+        padding: 36px 0;
+
+        & + & {
+          border-top: 1px solid var(--rule);
+        }
+
+        /* examples in pairs: left for rows 1-2, right for 3-4, … */
+        &:nth-of-type(4n+3) .example,
+        &:nth-of-type(4n+4) .example {
+          order: 2;
+        }
 
         @media (max-width: 700px) {
           grid-template-columns: 1fr;
+          row-gap: 20px;
+          padding: 28px 0;
+
+          &:nth-of-type(4n+3) .example,
+          &:nth-of-type(4n+4) .example {
+            order: 0;
+          }
+        }
+
+        & h3 {
+          margin: 0 0 6px;
+          font-size: 18px;
+        }
+
+        & p {
+          margin: 0;
+          color: var(--muted);
         }
       }
 
-      .features dt {
-        font-weight: 700;
-        margin-bottom: 2px;
+      .example {
+        justify-self: center;
+        width: 100%;
+        max-width: 380px;
+        margin: 0;
       }
 
-      .features dd {
-        margin: 0;
+      /* a push notification */
+      .notification {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 12px 14px;
+        background: #f2f4f5;
+        border-radius: 14px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        font-size: 14px;
+        line-height: 1.35;
+
+        & img {
+          flex: none;
+          border-radius: 8px;
+        }
+
+        & > div {
+          flex: 1;
+          min-width: 0;
+        }
+      }
+
+      .notification-top {
+        display: flex;
+        justify-content: space-between;
         color: var(--muted);
+        font-size: 12px;
+
+        & b {
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+        }
+      }
+
+      .notification-title {
+        font-weight: 700;
+      }
+
+      /* a channel's logs, searched */
+      .search {
+        background: #fff;
+        border-radius: 6px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        padding: 12px;
+        font-size: 14px;
+        line-height: 1.4;
+
+        & ol {
+          list-style: none;
+          margin: 8px 0 0;
+          padding: 0;
+        }
+
+        & li {
+          display: flex;
+          gap: 12px;
+          padding: 6px 2px;
+
+          & + li {
+            border-top: 1px solid var(--rule);
+          }
+        }
+
+        & time {
+          flex: none;
+          width: 48px;
+          color: #999;
+          font-size: 12px;
+          line-height: 19px;
+        }
+
+        & .nick {
+          font-weight: 700;
+        }
+
+        & mark {
+          background: rgba(255, 161, 48, 0.35);
+          color: inherit;
+          border-radius: 2px;
+        }
+      }
+
+      .search-box {
+        padding: 8px 12px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        color: var(--ink);
+
+        &::before {
+          content: "⌕ ";
+          color: #999;
+        }
+      }
+
+      /* a nick list, as the app's sidebar draws it, with presence dots */
+      .people {
+        max-width: 240px;
+        background: var(--navy);
+        border-radius: 6px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        padding: 10px 0;
+
+        & ul {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+        }
+
+        & li {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 6px 16px;
+          color: #fff;
+          font-weight: 600;
+          font-size: 15px;
+
+          &.away {
+            color: #93a1a1;
+          }
+        }
+      }
+
+      .people-avatar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .people-dot {
+        position: absolute;
+        right: -3px;
+        bottom: -3px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #2bac76;
+        box-shadow: 0 0 0 2px var(--navy);
+
+        &.away {
+          background: var(--navy);
+          border: 2px solid #fff;
+        }
+      }
+
+      /* a user's card, drawn like the app's */
+      .home-card {
+        --card-bg: #fff;
+        max-width: 280px;
+        background: var(--card-bg);
+        color: var(--navy);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      /* her colour */
+      .home-card-band {
+        height: 56px;
+        background: #6c71c4;
+      }
+
+      .home-card-avatar-wrap {
+        position: relative;
+        width: fit-content;
+        margin: -32px 0 0 14px;
+      }
+
+      .home-card-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 4px solid var(--card-bg);
+        background: #6c71c4;
+        color: #fff;
+        font-size: 26px;
+        font-weight: 700;
+      }
+
+      /* here: the app's green presence dot */
+      .home-card-presence {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #2bac76;
+        box-shadow: 0 0 0 3px var(--card-bg);
+      }
+
+      .home-card-body {
+        padding: 6px 16px 16px;
+      }
+
+      .home-card-name {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .home-card-badge {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 0 6px;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 400;
+        vertical-align: middle;
+      }
+
+      .home-card-ident,
+      .home-card-shared {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .home-card-homepage {
+        color: var(--blue);
+        font-size: 13px;
+      }
+
+      .home-card-status {
+        margin: 8px 0;
+        font-style: italic;
       }
 
       /* a class, so its padding isn't lost to .wrap's */
@@ -406,36 +674,104 @@
 
     <main class="features wrap">
       <h2>What you get</h2>
-      <dl>
-        <div>
-          <dt>Notifications for missed mentions</dt>
-          <dd>Pick your highlight words, and get an email or push notification when someone mentions you while you're away.</dd>
+
+      <section class="feature-row">
+        <figure class="example notification" aria-label="A push notification for a mention">
+          <img src="/static/icon-192.png" alt="" width="36" height="36">
+          <div>
+            <div class="notification-top"><b>relaychat</b><time>now</time></div>
+            <div class="notification-title">#relaychat</div>
+            <div class="notification-body">&lt;tobias&gt; mira: your build passed 🎉</div>
+          </div>
+        </figure>
+        <div class="feature-text">
+          <h3>Notifications for missed mentions</h3>
+          <p>Pick your highlight words, and get an email or push notification when someone mentions you while you're away.</p>
         </div>
-        <div>
-          <dt>Last-read tracking</dt>
-          <dd>Each channel marks where you stopped reading, on every device.</dd>
+      </section>
+
+      <section class="feature-row">
+        <figure class="example preview" aria-label="A channel marking where you stopped reading">
+          <div class="preview-top">#lierc</div>
+          <ol>
+            <li><span><span class="nick" style="color:#cb4b16">&lt;kenji&gt;</span> deploy is out</span><time>17:40</time></li>
+            <li><span><span class="nick" style="color:#6c71c4">&lt;mira&gt;</span> nice, heading home</span><time>17:42</time></li>
+            <li class="last-read" aria-hidden="true"></li>
+            <li><span><span class="nick" style="color:#d33682">&lt;tobias&gt;</span> anyone seen the new logs page?</span><time>21:05</time></li>
+            <li><span><span class="nick" style="color:#cb4b16">&lt;kenji&gt;</span> yes, search is fast now</span><time>21:07</time></li>
+          </ol>
+        </figure>
+        <div class="feature-text">
+          <h3>Last-read tracking</h3>
+          <p>Each channel marks where you stopped reading, on every device.</p>
         </div>
-        <div>
-          <dt>Made for phones too</dt>
-          <dd>A mobile layout you can add to your home screen like an app.</dd>
+      </section>
+
+      <section class="feature-row">
+        <figure class="example search" aria-label="Searching a channel's logs">
+          <div class="search-box">from:tobias build</div>
+          <ol>
+            <li><time>Nov 28</time><span><span class="nick" style="color:#d33682">tobias</span> the <mark>build</mark> is green again</span></li>
+            <li><time>Dec 3</time><span><span class="nick" style="color:#d33682">tobias</span> mira: your <mark>build</mark> passed 🎉</span></li>
+          </ol>
+        </figure>
+        <div class="feature-text">
+          <h3>Searchable logs</h3>
+          <p>Look back through a channel by date, sender or text.</p>
         </div>
-        <div>
-          <dt>Searchable logs</dt>
-          <dd>Look back through a channel by date, sender or text.</dd>
+      </section>
+
+      <section class="feature-row">
+        <figure class="example preview" aria-label="A reply, a reaction and someone typing">
+          <div class="preview-top">#relaychat</div>
+          <ol>
+            <li class="reply">
+              <span class="original"><b>kenji</b> who's up for lunch?</span>
+              <span class="row"><span><span class="nick" style="color:#6c71c4">&lt;mira&gt;</span> me! 20 minutes?<br><span class="reaction">👍 <b>3</b></span></span><time>11:58</time></span>
+            </li>
+          </ol>
+          <div class="typing">tobias is typing…</div>
+        </figure>
+        <div class="feature-text">
+          <h3>IRCv3 replies, reactions and typing</h3>
+          <p>Reply to a message with the original shown above it, react to messages, and see who's typing, on networks that support them.</p>
         </div>
-        <div>
-          <dt>IRCv3 replies, reactions and typing</dt>
-          <dd>Reply to a message with the original shown above it, react to messages, and see who's typing, on networks that support them.</dd>
+      </section>
+
+      <section class="feature-row">
+        <figure class="example people" aria-label="A nick list showing who's here and who's away">
+          <ul>
+            <li><span class="people-avatar" style="background:#6c71c4">M<i class="people-dot"></i></span>mira</li>
+            <li><span class="people-avatar" style="background:#cb4b16">K<i class="people-dot"></i></span>kenji</li>
+            <li class="away"><span class="people-avatar" style="background:#d33682">T<i class="people-dot away"></i></span>tobias</li>
+          </ul>
+        </figure>
+        <div class="feature-text">
+          <h3>Presence and auto-away</h3>
+          <p>See who's around: a green dot when someone's here, a hollow one when they're away. Set yourself away from your card, or let relaychat mark you away when you close every tab, and back when you return.</p>
         </div>
-        <div>
-          <dt>IRCv3 metadata and avatars</dt>
-          <dd>Set your own avatar and see everyone else's. User and channel metadata stays up to date while you're away, on networks that support IRCv3 metadata.</dd>
+      </section>
+
+      <section class="feature-row">
+        <figure class="example home-card" aria-label="A user's card in relaychat">
+          <div class="home-card-band"></div>
+          <div class="home-card-avatar-wrap">
+            <span class="home-card-avatar">M</span>
+            <span class="home-card-presence" title="Active"></span>
+          </div>
+          <div class="home-card-body">
+            <div class="home-card-name">mira <span class="home-card-badge">Op</span></div>
+            <div class="home-card-ident">Mira Okafor · she/her</div>
+            <div class="home-card-homepage">mira.example.org</div>
+            <div class="home-card-status">“shipping the release today”</div>
+            <div class="home-card-shared">In #relaychat, #lierc</div>
+          </div>
+        </figure>
+        <div class="feature-text">
+          <h3>Profiles</h3>
+          <p>Set a display name, pronouns, homepage, a status, a colour and an avatar, and see everyone else's on their card. Kept up to date while you're away, on networks that support IRCv3 metadata.</p>
         </div>
-        <div>
-          <dt>SASL login</dt>
-          <dd>Sign in to networks with SASL PLAIN.</dd>
-        </div>
-      </dl>
+      </section>
     </main>
 
     <footer class="footer wrap">
