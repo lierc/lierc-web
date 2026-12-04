@@ -213,8 +213,11 @@ export class App {
     // the next server connection's CAP ACK and 005 refill them
     if (!status)
       connection.reset_server_state();
-    if (this.focused?.connection == conn_id)
-      this.render_user_bar();
+    // whichever network it is: the bar's dot and our card's away button
+    // cover every connected network
+    this.render_user_bar();
+    if (this.nick_card?.own)
+      this.redraw_own_card(this.nick_card.conn_id);
 
     for (const id in this.panels) {
       const panel = this.panels[id];
@@ -431,9 +434,13 @@ export class App {
     // AWAY): the focused channel's nick list, once per frame (a channel's
     // WHO is a reply per member)
     connection.on("presence", (conn, nick) => {
-      // ours: our open card's away button covers every network
-      if (nick == this.connections[conn].nick && this.nick_card?.own)
-        this.redraw_own_card(this.nick_card.conn_id);
+      // ours: our open card's away button and the user bar's dot cover
+      // every network
+      if (nick == this.connections[conn].nick) {
+        if (this.nick_card?.own)
+          this.redraw_own_card(this.nick_card.conn_id);
+        this.render_user_bar();
+      }
       const panel = this.focused;
       if (panel?.type != "channel" || panel.connection != conn || this.presence_redraw)
         return;
@@ -1804,6 +1811,8 @@ export class App {
       : !v.supported ? ""
       : status || "Set a status";
     v.status_muted = !v.connected || !status;
+    // the dot: away on any network, as our card's button has it
+    v.presence = !v.connected ? "" : is_away(Object.values(this.connections)) ? "away" : "active";
     el.innerHTML = Template("user_bar", v);
     const bar = el.firstElementChild;
     // anchored to #user-bar, which stays: the bar inside it is redrawn

@@ -2701,8 +2701,38 @@ p.note {
     padding: 10px 16px;
   }
 
+  /* the presence dot's ring is the bar's own colour, hover included */
+  --user-bar-bg: var(--sidebar-bg);
+
   &:hover {
     background: var(--sidebar-hover);
+    --user-bar-bg: var(--sidebar-hover);
+  }
+
+  & .user-bar-avatar-wrap {
+    position: relative;
+    flex: none;
+  }
+
+  /* here (filled green) or away (a hollow white ring), Slack-style, at
+     the avatar's bottom right; app.js render_user_bar */
+  & .user-bar-presence {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #2bac76;
+    box-shadow: 0 0 0 2px var(--user-bar-bg);
+
+    /* a hollow white circle: the bar's strong text colour, white on
+       every dark sidebar */
+    &.away {
+      background: var(--user-bar-bg);
+      border: 2px solid var(--sidebar-text-strong);
+    }
   }
 
   & .user-bar-avatar {

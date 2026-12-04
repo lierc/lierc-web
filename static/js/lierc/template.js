@@ -437,9 +437,13 @@ const templates = {
 
   // the bar at the bottom of the left panel: our avatar, nick and status
   // on the focused panel's connection (app.js render_user_bar); a click
-  // opens our own card
+  // opens our own card. v.presence ("active", "away", or "" for none) is
+  // the dot on the avatar.
   user_bar: (v) => html`<div class="user-bar" role="button" tabindex="0" title="Your profile">
-    <span class="user-bar-avatar" style="background-color: ${v.color}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+    <span class="user-bar-avatar-wrap">
+      <span class="user-bar-avatar" style="background-color: ${v.color}">${v.avatar ? html`<img src="${v.avatar}" alt="">` : v.initial}</span>
+      ${v.presence ? html`<span class="user-bar-presence ${v.presence}" role="img" title="${v.presence == "away" ? "Away" : "Active"}" aria-label="${v.presence == "away" ? "Away" : "Active"}"></span>` : ""}
+    </span>
     <span class="user-bar-text">
       <span class="user-bar-nick">${v.nick}</span>
       ${v.status_text ? html`<span class="user-bar-status${v.status_muted ? " muted" : ""}">${v.status_text}</span>` : ""}
